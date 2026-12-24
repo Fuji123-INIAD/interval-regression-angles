@@ -1,3 +1,3 @@
-PASS {'quick PELT': 548, 'PELT vs full': 1440, '(13) tested': 64688, 'strict lower': 55033, 'certified': 1440, 'replaced': 1669, 'rounded': 1440, 'nonoptimal returned': 47, 'stream prefixes': 1440, 'stream L': 47334, 'late split': 2352, 'forced': 8, 'expanded': 1175}
+PASS {'quick PELT': 548, 'PELT vs full': 1440, 'local lower bound tested': 64688, 'strict lower': 55033, 'certified': 1440, 'replaced': 1669, 'rounded': 1440, 'nonoptimal returned': 47, 'stream prefixes': 1440, 'stream L': 47334, 'late split': 2352, 'forced': 8, 'expanded': 1175}
 PASS curvature 192 active evaluations 13872 positive-start small gaps 0
 PASS curvature 384 active evaluations 55392 positive-start small gaps 0

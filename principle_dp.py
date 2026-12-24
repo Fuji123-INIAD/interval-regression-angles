@@ -71,7 +71,7 @@ def planes(points,gram,fit,eta):
                         assert 0<=real-bound<=eta**2*(real-cen)
                         assert (x,y) not in lower
                         lower[x,y]=bound
-                        count['(13) tested']+=1
+                        count['local lower bound tested']+=1
                         count['strict lower']+=int(real>bound)
                     boxes.append((y,xlist))
                 return
@@ -178,7 +178,7 @@ def groups(n,gram,fit,pen,K,opt):
         s=e
 
 def streamtest(n,gram,fit,pen,opt):
-    # Section 8.7. The index convention for j is a prefix length.
+    # The index convention for j is a prefix length.
     # Build neither the completed rectangles nor a future design Gram.
     e=F(1,4); split=set(); accepted=set(); bound=[F(0)]; actual=[F(0)]
     width=1

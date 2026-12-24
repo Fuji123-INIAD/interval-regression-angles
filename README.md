@@ -8,6 +8,8 @@ Changes in principal angles control interactions between two interval extensions
 
 **Research status.** AI systems did most of the proof development, testing and writing. Independent human verification is pending. This work has not received human peer review. Priority remains unresolved. [Contributions and review](AI.md)
 
+[Code: MIT](LICENSE) · [Paper and documentation: CC BY 4.0](LICENSE-docs) · [License scope](LICENSING.md)
+
 ## Abstract
 
 We study two approximation problems for weighted least squares on consecutive observations. In the first, the design is public and the responses are accessible only through scalar interval costs. We construct a predetermined set of queries that gives simultaneous relative approximations to all interval costs, including zero costs. In the second, design rows and responses arrive together. We give a causal algorithm that reports a feasible approximate segmentation and its actual cost at every arrival. For a scalar response and two design columns, its total arithmetic time is $O(n\min\{n,\epsilon^{-1/2}\log^3(2+1/\epsilon)\})$. The common estimate bounds the interaction of two extensions of an interval by changes in a bounded sum of principal angles. It yields a count of strongly interacting pairs independent of conditioning. The two applications use different local approximations, with errors of first and second order in the interaction, respectively. The arguments allow rank changes and use exact real arithmetic.
@@ -32,6 +34,8 @@ pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode paper.tex
 The tests compare the recorded output with a fresh run, allowing differences in line endings. The PDF was built with pdfTeX and TeX Live 2023. Fonts and timestamps can change PDF hashes. The checksums identify the supplied version.
 
 ## Related manuscripts
+
+The exact-regression companion is included below. Separately maintained manuscripts are cited by title. Their public availability may differ from that of this preprint.
 
 - [Exact Subquadratic Algorithms for Penalized Univariate Piecewise Polynomial Regression](related/exact/README.md) (Yuki Fujita, 2026). The accompanying exact-regression paper uses geometric comparisons with the full observations. Its conditional exponents are separate from our query and causal guarantees.
 - *Causal Approximation for Convex Quadratic Interval Losses* (Yuki Fujita, 2026). The general quadratic method covers the online least-squares setting and reduces the logarithmic factor in the scalar two-column comparison. Its input includes the quadratic coefficients. It does not supply our guarantee from predetermined scalar queries.

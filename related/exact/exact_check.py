@@ -327,7 +327,7 @@ def extra():
             diff=(u-ui)**2-norm2(sub(z,zi))
             assert u>=ui and diff>=0 and (diff==0)==(costs[idx]==v)
             stat['constant']+=1
-    # Delayed switching to the largest ready dyadic blocks in Section 12.
+    # Delayed switching to the largest ready dyadic blocks.
     for u in range(1,1025):
         blocks=[]
         for level in range(u.bit_length()):

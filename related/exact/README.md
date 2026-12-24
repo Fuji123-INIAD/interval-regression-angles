@@ -8,6 +8,8 @@ The companion gives exact penalized fits for univariate piecewise polynomial reg
 
 **Research status.** AI systems did most of the proof development, testing and writing. Independent human verification is pending. This work has not received human peer review. Priority remains unresolved. [Contributions and review](AI.md)
 
+[Code: MIT](LICENSE) · [Paper and documentation: CC BY 4.0](LICENSE-docs) · [License scope](LICENSING.md)
+
 ## Abstract
 
 We study least-squares regression by independent polynomials on a partition of an ordered data set, with a fixed positive charge per piece. For every fixed degree we give an elementary deterministic subquadratic algorithm in the unit-cost exact real-arithmetic model for the univariate problem posed by Lokshtanov, Suri, and Xue at ESA 2021. We also give sharper bounds conditional on explicitly stated geometric decomposition hypotheses. For $n$ sorted observations at $N$ distinct abscissae, the conditional affine bounds are $O_\delta(n+N^{5/3+\delta})$ with arbitrary positive weights and $O_\delta(n+N^{3/2+\delta})$ with equal aggregate weights and equally spaced distinct abscissae, for every fixed $\delta>0$. The main geometric reduction expresses a five-variable comparison of matrix quadratic forms through three-variable families of radial thresholds. A separate partition argument gives degree-dependent exponents for higher-degree polynomials. All the deterministic algorithms use linear working space, compute exact prefix optima, and recover an optimal partition.
@@ -32,6 +34,8 @@ pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode paper.tex
 The tests compare the recorded output with a fresh run, allowing differences in line endings. The PDF was built with pdfTeX and TeX Live 2023. Fonts and timestamps can change PDF hashes. The checksums identify the supplied version.
 
 ## Related manuscripts
+
+The main paper is included in this repository. Separately maintained manuscripts are cited by title. Their public availability may differ from that of this preprint.
 
 - [Principal angles of interval designs for predetermined queries and causal segmentation](../../README.md) (Yuki Fujita, 2026). The main paper in this collection studies predetermined interval queries and online approximations. We instead have full observations and seek exact prefix optima.
 - *Offline Approximation for Penalized Piecewise Regression via Exact Geometric Search* (Yuki Fujita, 2026). The offline approximation paper uses related geometric minimizations. The transfer to relative error and the search hypotheses for its precision exponents are separate results.

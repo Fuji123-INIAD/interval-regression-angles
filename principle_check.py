@@ -1,4 +1,4 @@
-"""Exact finite checks for PRINCIPLE.md. No project imports. Python 3, -I -B."""
+"""Exact finite checks for principal angles in interval regression. No project imports. Python 3, -I -B."""
 from fractions import Fraction as F
 from math import comb
 from random import Random
@@ -87,7 +87,7 @@ def cost(X,Y,w):
     return dot(Y,weighted(Y,w))-dot(c,mm(inv(B),c))
 
 def direct(T,w,R,y):
-    # independent primal solve (5), dense system for small examples only
+    # independent primal solve, dense system for small examples only
     M=add(diag(w),mm(tr(T),mm(inv(R),T)))
     u=mm(inv(M),weighted(y,w)); e=add(y,u,-1); z=mm(T,u)
     return dot(e,weighted(e,w))+dot(z,mm(inv(R),z)),u
@@ -406,7 +406,7 @@ if __name__=='__main__':
     print('PASS rotation and decoding', {k:v for k,v in report.items() if k.startswith(('row','rotation'))})
 
 def singular_cross():
-    # Section 10.1. Central, left and right fits can have different null spaces.
+    # Central, left and right fits can have different null spaces.
     rr=Random(122272)
     for d in (1,2,3):
         for k in range(6):
