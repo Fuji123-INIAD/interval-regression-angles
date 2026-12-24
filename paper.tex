@@ -1,0 +1,2996 @@
+\documentclass[11pt]{article}
+
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\allowdisplaybreaks
+\emergencystretch=2em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Frob}{\mathrm F}
+\newcommand{\ip}[2]{\langle #1,#2\rangle_{\Frob}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\cost}{\mathcal C}
+\newcommand{\low}{\mathcal L}
+\newcommand{\sepval}{\mathcal S}
+\newcommand{\good}{\mathsf{good}}
+\newcommand{\logp}{\log^{+}}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+
+\title{Principal angles of interval designs for predetermined queries
+and causal segmentation}
+\hypersetup{pdfauthor={Yuki Fujita},pdftitle={Principal angles of interval designs for predetermined queries and causal segmentation},pdfsubject={Research preprint}}
+\author{Yuki Fujita\\[2pt]\small Independent Researcher\\
+\small\href{https://orcid.org/0009-0006-0581-6828}{ORCID 0009-0006-0581-6828}}
+\date{\small Preprint \(\cdot\) December 2026 \(\cdot\) \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}}
+
+\begin{document}
+\renewcommand{\labelitemi}{\(\bullet\)}
+\maketitle
+
+\begin{abstract}
+We study two approximation problems for weighted least squares on
+consecutive observations. In the first, the design is public and the
+responses are accessible only through scalar interval costs. We construct
+a predetermined set of queries that gives simultaneous relative
+approximations to all interval costs, including zero costs. In the
+second, design rows and responses arrive together. We give a causal
+algorithm that reports a feasible approximate segmentation and its
+actual cost at every arrival. For a scalar response and two design
+columns, its total arithmetic time is
+\(O(n\min\{n,\epsilon^{-1/2}\log^3(2+1/\epsilon)\})\).
+The common estimate bounds the interaction of two extensions of an
+interval by changes in a bounded sum of principal angles. It yields a
+count of strongly interacting pairs independent of conditioning.
+The two applications use different local approximations, with errors
+of first and second order in the interaction, respectively. The
+arguments allow rank changes and use exact real arithmetic.
+\end{abstract}
+
+\section{Introduction}
+
+A long interval in a regression problem can have many possible left
+and right endpoints. Changing one endpoint alters the fitted
+coefficients, and hence the effect of changing the other endpoint.
+This dependence complicates the use of a small collection of interval
+costs to describe the whole cost table. It also complicates the
+minimization over possible last segments in a dynamic program.
+
+We examine how much of this dependence can be controlled from the
+design alone. Consider three consecutive blocks \(A,M,B\). A first
+estimate of the cost on their union is
+\[
+ \cost(AM)+\cost(MB)-\cost(M).
+\]
+It uses two extensions of the middle block separately. The accuracy
+of this estimate is governed by a normalized interaction between the
+two extensions. The same interaction controls a more accurate
+estimate when the fitted coefficients on the extensions are available.
+
+The main counting argument splits the weighted design of \(M\) at
+a fixed cut. For the count we augment each side by rows with Gram
+\(\tau I/2\), for a common sufficiently small \(\tau>0\). We sum
+the principal angles between the resulting column space and the
+right coordinate space, including the added coordinates on the
+right. This convention also applies to a singular or empty middle.
+Enlarging the left part cannot decrease the sum, and enlarging the
+right part cannot increase it. We prove that a large interaction
+forces a correspondingly large change in at least one direction.
+Since the sum of angles is bounded, there can be only a limited
+number of strongly interacting pairs across a cut.
+
+We use this argument in two settings. The first asks for a common
+measurement scheme for every possible response matrix. The second
+allows the responses to be read, but requires decisions before any
+future observations are known. The distinction affects both the
+available approximation and the work needed to use it.
+
+\subsection{Model}
+
+There are \(n\ge1\) observations in a given order. Observation \(t\) has
+a design row \(X_t\in\R^{1\times d}\), a response row
+\(Y_t\in\R^{1\times p}\), and a weight \(w_t>0\). The dimensions
+\(d,p\) are positive integers. For a consecutive index set \(I\), put
+\begin{equation}\label{eq:cost}
+ \cost(I)=\min_{\beta\in\R^{d\times p}}
+          \sum_{t\in I}w_t\norm{Y_t-X_t\beta}_2^2.
+\end{equation}
+The empty cost is zero. We write \(\cost[a,b]\) for the cost on the
+closed integer interval and \(\cost(i,t]\) for \(\cost[i+1,t]\).
+Juxtaposition denotes concatenation of adjacent blocks in their
+original order.
+
+A partition consists of nonempty consecutive intervals. Each interval
+has its own coefficient matrix. There is no continuity constraint at
+a cut, and every position between consecutive observations is an
+admissible cut. With a constant penalty \(\lambda>0\) per segment,
+the optimum on a prefix is given by
+\begin{equation}\label{eq:dp}
+ F_0=0,\qquad
+ F_t=\min_{0\le i<t}\{F_i+\lambda+\cost(i,t]\}.
+\end{equation}
+A parent at time \(t\) is an index \(i<t\) specifying the beginning
+\(i+1\) of the last segment.
+
+The computations take place on an exact real RAM. Arithmetic
+operations \(+,-,\times,/\), comparisons, and ordinary array and
+index operations have unit cost. Division is used only with a
+nonzero denominator. The algorithms assume no unit-cost operation
+for extracting roots, evaluating logarithms, exponentials or
+trigonometric functions, taking floors, or manipulating arbitrary
+algebraic numbers. Integer searches up to \(m\ge1\) can use powers
+of two tabulated by doubling. For a predicate true on an initial
+interval of indices, try adding these powers in decreasing order
+to the last known feasible index, starting from a feasible sentinel.
+This takes \(O(\log(2m))\) tests. In the measurement problem a
+scalar interval query also has unit cost. The work of the party
+answering it is outside the query model.
+
+All logarithms in estimates may be taken to base two. We use
+\(\logp x=\max\{0,\log_2 x\}\). Dimensions in the subscripts of
+\(O\)-notation are fixed. The statements concern arithmetic
+complexity, with no bound on the bit lengths of intermediate numbers.
+
+\subsection{Results}
+
+The first theorem concerns an oracle that returns the single number
+\(\cost[a,b]\), summed over all response columns. The algorithm can
+read the design and weights. It has no other access to the responses.
+
+\begin{theorem}[Predetermined interval queries]\label{thm:fixed}
+Let \(n\ge1\) and \(0<\eta\le1/2\), and put
+\[
+ H_\eta(n)=1+\logp(n\eta),\qquad
+ k_d=\begin{cases}1&d=1,\\2&d\ge2.\end{cases}
+\]
+For every design and every positive weight sequence, one can
+deterministically specify a list of interval queries before receiving
+any answers. The list is independent of \(p\) and of the responses.
+The answers give a representation satisfying, simultaneously for all
+intervals,
+\begin{equation}\label{eq:fixedguar}
+ (1-\eta)\cost[a,b]\le \widetilde C[a,b]
+                    \le (1+\eta)\cost[a,b].
+\end{equation}
+The number of queries, construction time, and storage in words are
+each
+\[
+ O_d\left(n\min\left\{n,\eta^{-1}H_\eta(n)^{k_d}\right\}\right).
+\]
+Any one entry can be read in \(O(\log(2n))\) time.
+
+The total time bound
+\[
+ O_d\left(n\min\left\{n,
+       \eta^{-1}H_\eta(n)^{k_d}\right\}\right)
+\]
+also suffices to minimize the represented costs over
+the starting positions of every column, with arbitrary
+given additive row weights. It likewise suffices for
+the dynamic program \eqref{eq:dp} with \(\widetilde C\)
+in place of \(\cost\), including the computation of
+one parent for every prefix. The resulting
+partition of each prefix has true cost at most
+\((1+\eta)/(1-\eta)\) times its optimum.
+\end{theorem}
+
+Thus \(\eta=\epsilon/4\) suffices for a \(1+\epsilon\) guarantee
+when \(0<\epsilon\le1\). Computing the true cost of the selected
+partition from the oracle may require further queries.
+
+In the second theorem, at time \(t\) the algorithm receives
+\((X_t,Y_t,w_t)\). It has no access to subsequent design rows,
+responses, or weights. Neither the total length nor an upper bound
+on it is required.
+
+\begin{theorem}[Causal segmentation]\label{thm:stream}
+Fix \(d,p\), a penalty \(\lambda>0\), and \(0<\epsilon\le1\).
+In part~2 below, fix any \(\delta>0\) before choosing
+the algorithm. The algorithm may depend on \(\delta\).
+For each of the stated cases there is a deterministic
+algorithm that, at each time \(t\), reports
+a parent \(j_t<t\) and a number \(P_t\) such that
+\begin{equation}\label{eq:streamguar}
+ P_0=0,\qquad
+ P_t=P_{j_t}+\lambda+\cost(j_t,t],\qquad
+ F_t\le P_t\le(1+\epsilon)F_t.
+\end{equation}
+The reports are never revised. For every \(n\ge1\), the total
+arithmetic time through arrival \(n\) has the following bounds.
+\begin{enumerate}
+\item If \(dp\le2\), the bound is
+\[
+ O_{d,p}\left(n\min\left\{n,
+       \epsilon^{-1/2}\log^3(2+1/\epsilon)\right\}\right).
+\]
+For \(d=1,p=2\), the exponent of the logarithm can be reduced to two.
+\item For \(q=\lfloor(dp+1)/2\rfloor\ge2\) and every fixed
+\(\delta>0\), the bound is
+\[
+ O_{d,p,\delta}\left(n\min\left\{n,
+                 \epsilon^{-q/(q+1)-\delta}\right\}\right).
+\]
+\item For \(d=p=1\), a separate scalar minimization procedure gives
+\[
+ O\left(n\log^2(2+\min\{n,1/\epsilon\})\right).
+\]
+\end{enumerate}
+In each case one final partition can be recovered by following the
+stored parents. These are total time bounds, allowing the work to be
+unevenly distributed among arrivals.
+\end{theorem}
+
+In particular, the first bound applies to a single response with
+a constant and a linear term, with arbitrary positive weights and
+arbitrary abscissae in the supplied order. The theorem permits
+singular subinterval designs, repeated design rows, and zero design
+rows. No lower bound on a positive residual or on a nonzero singular
+value is required.
+
+\subsection{An example}
+
+Consider the constant model with three observations, weights
+\(1,h,1\) where \(h>0\), and responses \(1,0,\sigma\), where
+\(\sigma\in\{-1,1\}\). Take the middle observation as \(M\).
+Both costs obtained by adding one endpoint to \(M\) are \(h/(h+1)\),
+and \(\cost(M)=0\). The full cost is
+\[
+ C_\sigma=
+ \begin{cases}
+  2h/(h+2)&\sigma=1,\\
+  2&\sigma=-1.
+ \end{cases}
+\]
+The separate-extension estimate \(S=2h/(h+1)\) therefore has
+\(\abs{C_\sigma-S}=C_\sigma/(h+1)\) in both cases.
+
+The fitted constants on the two extensions are \(1/(h+1)\) and
+\(\sigma/(h+1)\). Using them gives the corrected estimate
+\[
+ L_\sigma=S-\frac{2h\sigma}{(h+1)^2},\qquad
+ C_\sigma-L_\sigma=\frac{C_\sigma}{(h+1)^2}.
+\]
+The interaction in this example is \(1/(h+1)\). The three separate
+costs contain no information about the sign \(\sigma\). The
+coefficients provide precisely the information used in the correction.
+
+\subsection{Theorem map}
+
+Section~\ref{sec:interaction} establishes the two local error
+estimates and gives an arithmetic test that works through rank
+changes. Section~\ref{sec:angles} proves the angle inequality and the
+count across a cut. Section~\ref{sec:rectangles} converts that count
+into bounds for a recursive partition of the interval table and
+proves Theorem~\ref{thm:fixed}.
+
+Sections~\ref{sec:compression} and~\ref{sec:causal} give the
+approximation invariant, the selection of past starting positions,
+and the causal refinement of rectangles. The local search structures
+are proved in Sections~\ref{sec:plane}--\ref{sec:scalar}.
+Section~\ref{sec:total} combines the bounds and treats the
+unknown-length initialization. The angle argument is used for both
+applications and for all dimensions in the general causal construction.
+The sharper scalar bound uses the same compression of starting
+positions with an exact local minimization in place of the angle
+approximation.
+
+\subsection{Relation to prior work}\label{sec:prior}
+
+Lokshtanov, Suri and Xue~\cite{LSX} study approximation for
+least-squares piecewise polynomial regression. In the univariate
+case a polynomial of degree at most \(d-1\) corresponds to the
+design row \(X_t=(1,x_t,\ldots,x_t^{d-1})\).
+The model in \eqref{eq:cost} also allows arbitrary design rows
+in the supplied order. For a polynomial fit, the number of
+coefficient variables controls the local search exponent in
+Theorem~\ref{thm:stream}. All prefix reports there are required
+before the next observation is read.
+
+For approximation of segmentation with a specified number of
+segments, see Tatti~\cite{Tatti}. A constant segment penalty
+does not bound the optimal number of segments independently of
+the data. Miller, Peng, Schwartz and Tsourakakis~\cite{Miller}
+study halfspace queries and multiscale Monge decomposition for
+approximate dynamic programming. In the unit-weight constant
+model the denominator in the least-squares transition is the
+interval length. With arbitrary positive weights it is the
+interval mass, as in Section~\ref{sec:scalar}. The interaction
+count below is independent of the range of these weights.
+
+Several ingredients of the local analysis have established
+interpretations. The normalized interaction is the strengthened
+Cauchy--Schwarz constant of a positive definite two-block matrix,
+as in Vecharynski, Saad and Sosonkina~\cite{VSS}. For changes in
+principal angles under subspace variation, see Knyazev and
+Argentati~\cite{KA}. The estimate we
+need bounds an interaction by the sum of two increments of an angle
+potential. It is the direction of this inequality that permits a
+count by telescoping. Increasing Gram matrices also arise in
+online row sampling and ridge leverage scores, as studied by
+Cohen, Musco and Pachocki~\cite{CMP}. In our count the range of
+the potential is bounded uniformly in the regularization
+parameter, which can be removed after analyzing any finite
+family of design tests.
+
+For label sampling in active regression with a known design,
+see Chen and Price~\cite{CP}. Theorem~\ref{thm:fixed} uses scalar
+residual queries, a common deterministic choice for every response
+matrix, and entrywise relative error for every interval.
+For coresets for segmentation of streaming data with a specified
+segment count, see Rosman, Volkov, Feldman, Fisher and
+Rus~\cite{Rosman}.
+Relative error on a whole-signal objective alone can conceal a large
+relative error on an individual subinterval.
+
+After the corrected estimate has been separated into row and column
+data, the local minimization is classical computational geometry.
+Affine lower envelopes are power diagrams in the sense of
+Aurenhammer~\cite{Aurenhammer}. For ray shooting in convex
+polytopes, see Matou\v{s}ek and Schwarzkopf~\cite{MS}.
+Section~\ref{sec:high} describes the ray-shooting formulation of
+our search problem and derives the preprocessing and query bounds.
+We give the arithmetic constructions used here, including the
+treatment of ties and of queries unknown at construction time.
+
+The compression argument in Section~\ref{sec:compression} uses
+the interval inequalities stated there after normalization.
+Sections~\ref{sec:plane} and~\ref{sec:high} take affine functions
+as input, and the static search in Section~\ref{sec:scalar}
+takes triples of real coefficients. The reductions to these
+search problems and the two applications of the angle bound
+are given here for weighted interval regression.
+
+\section{The interaction of two extensions}\label{sec:interaction}
+
+\subsection{Interval statistics}
+
+We use the Frobenius inner product
+\(\ip{U}{V}=\tr(U^TV)\).
+Write
+\[
+ H_I=\sum_{t\in I}w_tX_t^TX_t,\qquad
+ h_I=\sum_{t\in I}w_tX_t^TY_t,\qquad
+ Q_I=\sum_{t\in I}w_t\norm{Y_t}_2^2.
+\]
+For every \(I\) the normal equations \(H_I\beta_I=h_I\) are
+consistent. Indeed, a vector in the kernel of \(H_I\) is annihilated
+by every \(X_t\) in \(I\), so it is orthogonal to each column of
+\(h_I\). Any solution gives
+\begin{equation}\label{eq:stats}
+ \cost(I)=Q_I-\ip{h_I}{\beta_I}.
+\end{equation}
+A solution can be obtained by elimination with free variables set
+to zero. Prefix sums of the statistics thus give exact costs and
+one coefficient matrix for any past interval in \(O_{d,p}(1)\)
+operations. In the query problem only the Gram statistics \(H_I\)
+are available from the input.
+
+The costs are nonnegative and superadditive on adjacent blocks,
+\begin{equation}\label{eq:super}
+ \cost(IJ)\ge\cost(I)+\cost(J).
+\end{equation}
+This follows by fitting the blocks separately. In particular the
+cost is nondecreasing under inclusion.
+
+For matrix arguments we absorb \(\sqrt{w_t}\) into \(X_t,Y_t\).
+This is a convention for the proofs. The algorithms use weighted
+statistics directly.
+
+\subsection{A normalized cross term}
+
+Let \(H=H_M\) be the middle Gram matrix. In this subsection \(A,B\)
+also denote the design matrices on the two extensions, with weights
+absorbed. Put \(U=A^TA\), \(V=B^TB\). For \(G\succ0\), define
+\begin{align}
+ D_A&=I+AG^{-1}A^T,\qquad D_B=I+BG^{-1}B^T,\nonumber\\
+ R_{AB}&=D_A^{-1/2}AG^{-1}B^TD_B^{-1/2},\qquad
+ r_G(A,B)=\norm{R_{AB}}_{\op}.\label{eq:r}
+\end{align}
+An empty extension gives interaction zero. Identity matrices have
+the dimensions prescribed by their expressions.
+
+\begin{lemma}[Restriction and normalization]\label{lem:restrict}
+One has \(0\le r_G(A,B)<1\). Keeping \(G\) fixed, restricting
+either extension to any subset of its rows cannot increase \(r_G\).
+\end{lemma}
+
+\begin{proof}
+The interaction is the supremum, over nonzero \(u,v\), of
+\[
+ \frac{\abs{u^TAG^{-1}B^Tv}}
+ {\sqrt{u^TD_Au}\sqrt{v^TD_Bv}}.
+\]
+Extension by zero of the two test vectors proves the restriction
+claim. For \(D\) obtained by stacking \(A\) and \(B\), the matrix
+\(I+DG^{-1}D^T\) is positive definite. Congruence by
+\(\diag(D_A^{-1/2},D_B^{-1/2})\) gives
+\[
+ I+J,\qquad
+ J=\begin{pmatrix}0&R_{AB}\\ R_{AB}^T&0\end{pmatrix}.
+\]
+The nonzero eigenvalues of \(J\) occur in pairs with opposite
+signs, and its norm is \(r_G(A,B)\). Positive definiteness gives
+the strict upper bound.
+\end{proof}
+
+For \(\tau>0\), use \(G=H+\tau I\). For a threshold \(\eta\ge0\),
+we call the triple \((A,M,B)\) \emph{good at threshold \(\eta\)} if
+\begin{equation}\label{eq:good}
+ r_{H+\tau I}(A,B)\le\eta
+ \quad\text{for all sufficiently small }\tau>0.
+\end{equation}
+We call it bad otherwise. An arithmetic test in
+Section~\ref{sec:test} shows that the comparison has an eventual
+truth value. Restriction preserves goodness. In particular, once a
+right prefix is bad, every longer right prefix with the same left
+extension and middle is bad.
+
+\subsection{First-order and second-order error}
+
+Define the two estimates
+\begin{align}
+ \sepval(A,M,B)&=\cost(AM)+\cost(MB)-\cost(M),\label{eq:sep}\\
+ \low(A,M,B)&=\sepval(A,M,B)
+ -2\ip{H(\beta_{AM}-\beta_M)}{\beta_{MB}-\beta_M}.
+ \label{eq:correct}
+\end{align}
+Any least-squares solutions can be chosen. On the empty set the
+coefficient matrix may be taken to be zero.
+
+\begin{lemma}[Local estimates]\label{lem:local}
+Let \(C=\cost(AMB)\) and \(C_0=\cost(M)\).
+If \((A,M,B)\) is good at threshold \(0\le\eta<1\), then
+\begin{align}
+ \abs{C-\sepval(A,M,B)}&\le\eta(C-C_0),\label{eq:linearerr}\\
+ 0\le C-\low(A,M,B)&\le\eta^2(C-C_0).\label{eq:squareerr}
+\end{align}
+Both bounds hold with the same \(\eta\) for all shorter left
+suffixes and right prefixes. On arbitrary triples
+\(0\le\low(A,M,B)\le C\).
+\end{lemma}
+
+\begin{proof}
+First add \(\tau\norm{\beta}_{\Frob}^2\) to the objective for
+each interval under consideration. In each objective this term
+occurs once. Use a subscript \(\tau\) for the resulting quantities,
+and replace \(H\) in the correction by \(G=H+\tau I\).
+
+Translate the coefficients by the regularized middle minimizer
+\(\gamma\). The increment of the middle objective at
+\(\gamma+\Delta\) is \(\tr(\Delta^TG\Delta)\).
+Write \(E,F\) for the translated responses on \(A,B\). For an
+added design \(D\) and translated response \(E_D\), completing the
+square gives the increment of the minimum as
+\[
+ \tr E_D^T\bigl(I-D(G+D^TD)^{-1}D^T\bigr)E_D
+ =\tr E_D^T(I+DG^{-1}D^T)^{-1}E_D.
+\]
+The identity follows by multiplication by \(I+DG^{-1}D^T\).
+With the normalization of Lemma~\ref{lem:restrict}, set
+\[
+ T=\begin{pmatrix}D_A^{-1/2}E\\ D_B^{-1/2}F\end{pmatrix}.
+\]
+The true increment and the sum of the two separate increments are
+respectively
+\begin{equation}\label{eq:increments}
+ \tr T^T(I+J)^{-1}T,\qquad \tr T^TT.
+\end{equation}
+For an eigenvalue \(\kappa\) of \(J\), the absolute difference
+between \(1/(1+\kappa)\) and \(1\) is
+\(\abs{\kappa}/(1+\kappa)\). Comparison in an orthonormal eigenbasis
+proves the regularized version of \eqref{eq:linearerr} with
+\(r_G\) in place of \(\eta\).
+
+The displacement of the left-extension minimizer is
+\[
+ \beta_{AM,\tau}-\gamma=G^{-1}A^TD_A^{-1}E.
+\]
+Substitution in the normal equations verifies the formula. The
+corresponding formula for the right extension shows that the
+corrected increment equals \(\tr T^T(I-J)T\). Now
+\begin{equation}\label{eq:inverse}
+ (I+J)^{-1}-(I-J)=J^2(I+J)^{-1}.
+\end{equation}
+Each eigenvalue of the right side is between zero and \(r_G^2\)
+times the corresponding eigenvalue of \((I+J)^{-1}\). This proves
+the regularized second-order bound. The corrected increment is
+nonnegative because \(I-J\succ0\).
+
+It remains to remove the regularization. For any interval \(I\)
+and any unregularized minimizer \(\beta_I\), the regularized cost
+lies in
+\[
+ [\cost(I),\ \cost(I)+\tau\norm{\beta_I}_{\Frob}^2].
+\]
+The regularized coefficients
+\((H_I+\tau I)^{-1}h_I\) converge to a finite least-squares
+solution. In an orthonormal eigenbasis of \(H_I\) the coordinates
+of \(h_I\) corresponding to zero eigenvalues vanish. This also
+proves that the limiting solution has minimum Frobenius norm.
+
+Different choices of an unregularized solution on any of \(AM,MB,M\)
+differ by matrices whose columns are in \(\ker H\). Consequently
+the inner product in \eqref{eq:correct} is independent of all three
+choices. Passing to the limit proves the assertions, including the
+case of an empty or singular middle. The common threshold for the
+shorter extensions follows from Lemma~\ref{lem:restrict}.
+\end{proof}
+
+For later use, on a good triple with \(0\le\eta<1\) and
+\(\theta=\eta^2\) we have
+\begin{equation}\label{eq:upper}
+ \cost(AMB)\le\frac{\low(A,M,B)}{1-\theta}
+       \le\frac{\cost(AMB)}{1-\theta}.
+\end{equation}
+The relative bounds apply without a positive lower bound on the
+cost. In particular, every zero cost is preserved exactly.
+
+\subsection{The design test in arithmetic operations}\label{sec:test}
+
+\begin{lemma}[Eventual comparison]\label{lem:test}
+For fixed \(d\) and any \(\eta\ge0\), goodness can be decided in \(O_d(1)\)
+arithmetic operations and comparisons from \(H,U,V,\eta\).
+For any finite family of tests there is a common \(\tau_0>0\)
+such that all the answers agree with the comparisons at every
+\(0<\tau<\tau_0\).
+\end{lemma}
+
+\begin{proof}
+Write \(\bar A=AG^{-1/2}\), \(\bar B=BG^{-1/2}\), and put
+\[
+ R_A=(I+\bar A\bar A^T)^{-1/2}\bar A,\qquad
+ R_B=(I+\bar B\bar B^T)^{-1/2}\bar B.
+\]
+In these coordinates \(R_{AB}=R_AR_B^T\). Define
+\[
+ P=R_A^TR_A=I-G^{1/2}(G+U)^{-1}G^{1/2},
+ \qquad Q=R_B^TR_B
+\]
+with the analogous expression for \(Q\) using \(V\).
+Both \(P,Q\) are positive semidefinite contractions. The nonzero
+eigenvalues of \(PQ\) are the squares of the nonzero singular
+values of \(R_AR_B^T\). This follows by interchanging the order
+of rectangular factors in the products. In particular all
+eigenvalues are real and nonnegative, as can also be seen from
+\(P^{1/2}QP^{1/2}\).
+
+The product \(PQ\) is similar to
+\[
+ W=(G+U)^{-1}U(G+V)^{-1}V.
+\]
+Indeed, conjugation of each factor by \(G^{-1/2}\) on the left
+and \(G^{1/2}\) on the right gives the corresponding factor of
+\(W\). Consider the polynomial
+\begin{equation}\label{eq:dettest}
+ f(x,\tau)=
+ \det\begin{pmatrix}
+ (x+\eta^2)(G+U)&U\\
+ V&G+V
+ \end{pmatrix}.
+\end{equation}
+Taking a Schur complement gives
+\[
+ f(x,\tau)=\det(G+U)\det(G+V)
+               \det((x+\eta^2)I-W).
+\]
+The two leading factors are positive for \(\tau>0\). The roots
+in \(x\) are the eigenvalues of \(W\) minus \(\eta^2\).
+Their maximum is \(r_G(A,B)^2-\eta^2\), which is nonpositive
+exactly when \(r_G(A,B)\le\eta\) since \(\eta\ge0\).
+The roots are real, so they are all nonpositive exactly when every
+coefficient in \(x\) is nonnegative. One implication follows by
+multiplying the real linear factors. For the other, a polynomial
+with nonnegative coefficients and positive leading coefficient has
+no positive root.
+
+The degrees in \(x,\tau\) are at most \(d,2d\), respectively.
+For each coefficient of \(x\), examine the sign of its lowest
+nonzero power of \(\tau\), allowing the identically zero polynomial.
+These operations can be performed by finite polynomial arithmetic
+in fixed dimension. They decide the eventual comparison even if a
+limiting eigenvalue of \(W\) equals \(\eta^2\). Each test stabilizes
+on a sufficiently small positive interval, and a finite intersection
+of these intervals contains such an interval.
+\end{proof}
+
+The parameter \(\tau\) in this test is a means of resolving a
+singular design. It does not change the regression objective used
+by the algorithms.
+
+\section{An angle potential and a count across a cut}\label{sec:angles}
+
+Let \(L,R\succeq0\) with \(G=L+R\succ0\). Define
+\begin{equation}\label{eq:angle}
+ Z=G^{-1/2}LG^{-1/2},\qquad
+ \Phi(L,R)=\tr\arcsin\sqrt Z.
+\end{equation}
+The function of a symmetric matrix is defined by its eigenvalues.
+In particular \(0\preceq Z\preceq I\) and
+\(0\le\Phi(L,R)\le d\pi/2\).
+
+To see the geometric meaning, take matrices \(D_L,D_R\) with
+Grams \(L,R\). Stacking them and multiplying on the right by
+\(G^{-1/2}\) gives a matrix with orthonormal columns. On this
+column space the compression of the left coordinate projection is
+represented by \(Z\). The squares of the cosines of the principal
+angles with the right coordinate space are the eigenvalues of
+\(I-Z\), with zeros supplied if needed. Hence \(\Phi\) is the sum
+of those angles, using \(\pi/2\) for a missing direction. Also
+\begin{equation}\label{eq:sym}
+ \Phi(R,L)=d\pi/2-\Phi(L,R).
+\end{equation}
+
+\begin{theorem}[Angle increment inequality]\label{thm:angle}
+Let \(A,B\) be two additional designs, with \(U=A^TA\) and
+\(V=B^TB\). Set
+\[
+ \alpha=\Phi(L+U,R)-\Phi(L,R),\qquad
+ \beta=\Phi(L,R)-\Phi(L,R+V).
+\]
+Then \(\alpha,\beta\ge0\) and
+\begin{equation}\label{eq:anglebound}
+ r_G(A,B)\le3\sqrt2\,(\alpha+\beta).
+\end{equation}
+The constant in \eqref{eq:anglebound} is independent of \(d\).
+\end{theorem}
+
+\begin{proof}
+A simultaneous invertible change of the coefficient coordinates
+preserves the generalized eigenvalues defining \(\Phi\) and the
+quotient in Lemma~\ref{lem:restrict}. We may thus whiten by \(G\)
+and then orthogonally diagonalize \(Z\). Use \(A,B\) for the
+transformed additional designs in the rest of the proof. Now
+\(G=I\), \(L=Z\), and \(R=I-Z\). Write
+\[
+ R_A=(I+AA^T)^{-1/2}A,\quad
+ P=R_A^TR_A=I-(I+A^TA)^{-1},
+\]
+and define \(R_B,Q\) in the same way.
+
+After the left addition, the normalized right Gram has the
+eigenvalues of
+\((I-Z)^{1/2}(I-P)(I-Z)^{1/2}\), by interchanging the
+order of factors. Subtracting from \(I\) gives a representative
+of the spectrum of the new normalized left Gram. The corresponding
+representatives for the two additions are
+\begin{align}
+ Z_+&=Z+(I-Z)^{1/2}P(I-Z)^{1/2},\label{eq:Zplus}\\
+ Z_-&=Z^{1/2}(I-Q)Z^{1/2}.\label{eq:Zminus}
+\end{align}
+Thus \(Z_-\preceq Z\preceq Z_+\), and all three are contractions.
+
+Put
+\[
+ X=\sqrt{Z_+}-\sqrt Z,\qquad Y=\sqrt Z-\sqrt{Z_-}.
+\]
+Both are positive semidefinite. To justify square-root monotonicity
+directly, apply the scalar identity
+\[
+ \sqrt{s}=\frac2\pi\int_0^\infty\frac{s}{s+t^2}\,dt,\qquad s\ge0,
+\]
+by diagonalization. For positive \(t\), the matrix integrand
+\(I-t^2(S+t^2I)^{-1}\) is increasing in the positive semidefinite
+order, since inversion reverses order on positive definite
+matrices. The latter assertion follows by congruence and
+diagonalization.
+
+Ordered eigenvalues increase in the positive semidefinite order
+by their subspace variational characterization. The increment of
+\(\arcsin x\) on \([0,1]\) is at least the increment of \(x\).
+Applying these facts to the spectra above yields
+\begin{equation}\label{eq:traces}
+ 0\le\tr X\le\alpha,\qquad 0\le\tr Y\le\beta.
+\end{equation}
+
+Choose unit vectors \(u,v\) attaining the norm of \(R_AR_B^T\)
+and let \(a=R_A^Tu,\ b=R_B^Tv\). The empty-extension case is
+immediate. Otherwise
+\[
+ r_G(A,B)=\abs{a^Tb},\quad
+ aa^T\preceq P,\quad bb^T\preceq Q,\quad
+ \norm a_2,\norm b_2\le1.
+\]
+For an index \(k\) write \(z=Z_{kk}\). Squaring
+\(\sqrt{Z_+}=\sqrt Z+X\) and
+\(\sqrt{Z_-}=\sqrt Z-Y\), and taking diagonal entries, gives
+\begin{align}
+ (1-z)P_{kk}&=2\sqrt z\,X_{kk}+(X^2)_{kk},\label{eq:diag1}\\
+ zQ_{kk}&=2\sqrt z\,Y_{kk}-(Y^2)_{kk}.\label{eq:diag2}
+\end{align}
+In particular, on the coordinates with \(z\le1/2\),
+\[
+ a_k^2\le4\sqrt z\,X_{kk}+2(X^2)_{kk},
+ \qquad zb_k^2\le2\sqrt z\,Y_{kk}.
+\]
+For \(z>0\) these imply
+\begin{equation}\label{eq:coordinate}
+ \abs{a_kb_k}\le
+ \sqrt8\sqrt{X_{kk}Y_{kk}}
+      +\sqrt2\,\abs{b_k}\sqrt{(X^2)_{kk}}.
+\end{equation}
+For \(z=0\), the second term alone suffices, directly from
+\eqref{eq:diag1}. Summing \eqref{eq:coordinate} over these
+coordinates and using Cauchy--Schwarz gives at most
+\[
+ \sqrt{8\alpha\beta}+\sqrt2\,\norm X_{\Frob}\norm b_2
+ \le\sqrt{8\alpha\beta}+\sqrt2\,\alpha.
+\]
+Here a positive semidefinite matrix has Frobenius norm at most
+its trace.
+
+For \(z>1/2\) interchange left and right, using \(I-Z\) and
+\eqref{eq:sym}. The two increments exchange roles. The contribution
+is at most \(\sqrt{8\alpha\beta}+\sqrt2\,\beta\). Finally
+\[
+ \abs{a^Tb}\le
+ 2\sqrt{8\alpha\beta}+\sqrt2(\alpha+\beta)
+ \le3\sqrt2(\alpha+\beta).
+\]
+This proves the theorem.
+\end{proof}
+
+The use of the decreasing square root in \eqref{eq:diag2} is
+important near \(z=0\). The negative term there permits the
+estimate on \(b_k\) with the requisite power of \(z\).
+The proof also allows the added designs to have large normalized
+norms in orthogonal directions. For example, if \(G=I_2\),
+\(A=(m,0)\), and \(B=(0,m)\), the interaction is zero for
+every \(m\).
+
+\begin{corollary}[Pairs across a cut]\label{cor:cut}
+Suppose that \(a\) consecutive blocks lie to the left of a cut
+and \(b\) consecutive blocks to the right. For any pair with one
+block on each side, let its middle consist of all intervening
+blocks. The number of bad pairs at threshold \(\eta>0\) is at most
+\[
+ \frac{3\sqrt2\,\pi d}{2\eta}(a+b).
+\]
+The blocks may have different numbers of rows and arbitrary ranks.
+\end{corollary}
+
+\begin{proof}
+Number the blocks on each side starting at the cut and moving
+outwards. Let \(L_i,R_j\) be the Gram sums of the first \(i,j\)
+blocks on the two sides, respectively, with \(\tau I/2\) added to
+each sum, including at index zero. The pair of next blocks has
+middle Gram \(L_i+R_j-\tau I\). At fixed \(j\) the left increments
+of \(\Phi(L_i,R_j)\) telescope to at most \(d\pi/2\).
+At fixed \(i\) the right decrements have the same bound.
+Consequently the sum of \(\alpha+\beta\) over all pairs is at most
+\((a+b)d\pi/2\).
+
+Choose one sufficiently small positive \(\tau\) for all these
+comparisons according to Lemma~\ref{lem:test}. Every bad pair has
+interaction greater than \(\eta\) at this \(\tau\). Apply
+Theorem~\ref{thm:angle} and sum.
+\end{proof}
+
+The normalization in \eqref{eq:angle} gives
+\(\Phi(cL,cR)=\Phi(L,R)\) for every \(c>0\).
+More importantly for the count, each directed sum of increments
+is bounded by \(d\pi/2\) even when the scale changes along the
+sum. For comparison, changing \(G\) to \(cG\) with \(c\ge1\)
+changes \(\log\det G\) by \(d\log c\), which has no uniform
+upper bound. The angle argument uses both the bounded range and
+the control of the interaction by directed increments in
+\eqref{eq:anglebound}. The resulting subdivision requires no
+assumption on the numerical ranks of off-diagonal blocks of the
+exact cost table.
+
+\section{Rectangles in the interval table}\label{sec:rectangles}
+
+\subsection{Construction and counting}
+
+It is convenient to allow an \emph{atom} to consist of one or more
+consecutive observations. Its statistics are the sums of their
+statistics. Endpoints in the table refer to atoms. The cost of a
+single atom is the cost of all its rows. The original observation
+table is the special case of singleton atoms.
+
+Take \(N\) atoms and pad on the right by zero design and zero
+response rows to a power of two \(B\), with \(N\le B<2N\) unless
+\(N\) is already a power of two, when \(B=N\). The extra rows do
+not change the value of a real interval. A query involving them
+can be trimmed or answered as zero if it has no real rows.
+
+Subdivide the upper triangle of the \(B\)-by-\(B\) table, whose
+row index \(a\) is a starting atom and column index \(b\) is an
+ending atom. A diagonal square is understood to represent its
+upper triangle. Bisect its index interval and visit the two
+diagonal children and the rectangle from the left half to the
+right half. A diagonal singleton is handled directly.
+
+An off-diagonal node is \(I\times J\) for two disjoint aligned
+dyadic blocks of equal width \(w\), with \(I<J\). Its middle
+\(M\) consists of the atoms strictly between the blocks.
+Test \((I,M,J)\) by Lemma~\ref{lem:test}. On a good node stop.
+On a bad node of width greater than one bisect both blocks and
+visit the four children. A width-one node can always be handled
+directly.
+
+For \((a,b)\in I\times J\) the left extension is the suffix of \(I\)
+starting at \(a\), and the right extension is the prefix of \(J\)
+ending at \(b\). They satisfy the same good bound whenever the
+whole node does. There is no recursive accumulation of an interval's
+approximation error.
+
+\begin{lemma}[Counts by width]\label{lem:count}
+Put \(R=1/\eta\ge2\). At the level with \(m\) aligned blocks of
+width \(B/m\), the number of visited nodes, including internal
+nodes, is
+\begin{equation}\label{eq:nodecount}
+ O_d\bigl(\min\{m^2,\ mR(1+\logp(m/R))\}\bigr).
+\end{equation}
+For \(d=1\) the second expression inside the minimum can be
+replaced by \(mR\). In particular, if \(W\) denotes the sum of
+the widths of all visited nodes, then
+\begin{equation}\label{eq:width}
+ W=O_d\bigl(B\min\{B,\ R(1+\logp(B/R))^{k_d}\}\bigr).
+\end{equation}
+For \(1<e<2\) the sum of the \(e\)-th powers of their widths is
+\begin{equation}\label{eq:powerwidth}
+ O_{d,e}(B^eR^{2-e}).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+First count all bad pairs among \(m\) consecutive blocks at one
+level, whether or not the construction reaches them. For \(m\le R\)
+use \(m^2\). For \(m>R\), recursively bisect the list of blocks,
+stopping when a sublist has length at most \(R\).
+Assign a pair crossing a bisection to that cut. At any recursion
+depth, Corollary~\ref{cor:cut} bounds the number assigned by
+\(O_d(mR)\). Pairs within terminal sublists contribute at most
+\(mR\), since the sum of the squares of their lengths is at most
+\(mR\). The number of depths is \(O(1+\log(m/R))\).
+At the next level of the table subdivision, visited nodes come
+from four children of each bad off-diagonal node and a total of
+\(O(m)\) children of diagonal nodes. This proves
+\eqref{eq:nodecount}.
+
+For the sharper one-column count, associate to each block its mass
+\(\sum w_tX_t^2\). A zero-mass extension cannot form a bad pair.
+Charge a bad pair to the endpoint with smaller mass \(u>0\),
+breaking ties in a fixed way. Let \(v\ge u\) be the other mass
+and \(H\) the intervening mass. For sufficiently small \(\tau>0\),
+\[
+ \frac{uv}{(H+\tau+u)(H+\tau+v)}>\eta^2.
+\]
+It follows that
+\begin{equation}\label{eq:mass}
+ H<u/\eta^2,\qquad H<\sqrt{uv}/\eta.
+\end{equation}
+Fix the charged endpoint and a direction. In the band
+\(2^ku\le v<2^{k+1}u\), the \(j\)-th candidate in order of distance
+has \(H\ge(j-1)2^ku\). By \eqref{eq:mass} there are at most
+\(1+\sqrt2\,2^{-k/2}/\eta\) candidates in that band.
+Sum over \(k\ge0\) with \(2^k<\eta^{-2}\). This gives
+\(O(1/\eta)\). Among all larger bands there can be at most one
+candidate, since its mass alone would preclude any further one.
+Both directions together give \(O(mR)\) bad pairs.
+
+For \eqref{eq:width}, multiply the level bound by \(B/m\).
+The dyadic sum up to \(m=R\) is \(O(BR)\) when \(R\le B\).
+For larger \(m\) it is bounded by a constant times
+\[
+ BR\sum_{j=0}^{\lceil\log_2(B/R)\rceil}(1+j)
+\]
+in general, and the factor \(1+j\) is unnecessary when \(d=1\).
+The trivial bound on all levels together is \(O(B^2)\).
+
+For \eqref{eq:powerwidth}, the levels up to \(R\) contribute at
+most a constant times \(B^e\sum_{m\le R}m^{2-e}\), where the
+summation is dyadic. This is \(O_e(B^eR^{2-e})\).
+At larger levels, after factoring out \(B^eR^{2-e}\), the sum
+is bounded by a constant times
+\(\sum_{j\ge0}(1+j)2^{(1-e)j}\), which converges.
+\end{proof}
+
+\subsection{The measurement scheme}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fixed}]
+Use singleton atoms. Construct the tree from the design alone.
+At a good leaf \(I\times J\) put \(i_*=\max I\) and
+\(j_*=\min J\). Request the costs
+\[
+ \cost[a,j_*-1]\quad(a\in I),\qquad
+ \cost[i_*+1,b]\quad(b\in J),\qquad
+ \cost[i_*+1,j_*-1].
+\]
+Empty intervals have known cost zero. These are at most \(2w+1\)
+queries, where \(w=|I|=|J|\). The represented entry is
+\begin{equation}\label{eq:table}
+ \widetilde C[a,b]=
+ \cost[a,j_*-1]+\cost[i_*+1,b]-\cost[i_*+1,j_*-1].
+\end{equation}
+For directly handled pairs request the exact cost. Every real
+interval is covered exactly once, and \eqref{eq:linearerr} implies
+\eqref{eq:fixedguar}. The list of requests uses the design and
+weights alone. Even counting repeated requests, its size and the
+arithmetic and storage costs are bounded by
+Lemma~\ref{lem:count}. Prefix Grams suffice for the tests.
+Descent through the tree by endpoint indices gives the stated
+read time.
+
+For minimization, write \eqref{eq:table} as \(u_a+v_b\) on each
+leaf. Make a list of the incident leaves for each real column
+\(b=1,\ldots,n\), ignoring padded columns. At the first real
+column of a leaf using \eqref{eq:table}, compute
+\[
+ \min_{a\in I}\{D_{a-1}+u_a\}
+\]
+and keep a minimizing index. Here \(D\) is either the given list
+of row weights or the prefix values already computed by the
+represented dynamic program. All necessary prefix values exist
+at that point because \(\max I<\min J\le b\le n\).
+In particular no padded starting index enters this minimum.
+Add \(v_b\) for each real column in \(J\), including any common
+segment penalty. The
+initial scan and the column work take \(O(|I|+|J|)\) time.
+Direct entries take constant time each. The construction of the
+lists has the same total bound. Additive terms depending separately
+on the two endpoints can be included in \(u_a,v_b\).
+
+For a partition \(\mathcal P\), let \(V(\mathcal P)\) denote its
+true penalized cost and \(\widetilde V(\mathcal P)\) its represented
+cost. Since the penalty is nonnegative,
+\[
+ (1-\eta)V(\mathcal P)
+ \le\widetilde V(\mathcal P)
+ \le(1+\eta)V(\mathcal P).
+\]
+Minimizing the middle expression and applying both inequalities
+gives the asserted factor for every prefix. The same comparison
+holds for other nonnegative additive costs included exactly.
+Arbitrary signed row weights are allowed for the minimization
+operation alone.
+\end{proof}
+
+The arithmetic for minimization can be scheduled so that an interval
+answer is used only after its endpoint has arrived, if the entire
+future design is public. The tree itself depends on that design.
+
+\subsection{Two distinctions about the query model}
+
+The logarithmic factors in Theorem~\ref{thm:fixed} can be compared
+with a direct obstruction in the constant model.
+
+\begin{proposition}\label{prop:querylower}
+Let \(n\ge2\) and \(0<\eta\le1/2\). For the unit-weight constant
+design with one response, a deterministic predetermined query
+scheme satisfying \eqref{eq:fixedguar} for every response requires
+\(\Omega(n\min\{n,1/\eta\})\) queries.
+\end{proposition}
+
+\begin{proof}
+Fix an interval \(D=[a,b]\) of length \(l\ge2\).
+Let \(e_i\) be the \(i\)-th coordinate vector, with \(e_0=e_{n+1}=0\),
+and consider the two responses
+\[
+ y^\pm=(e_a-e_{a-1})\ \pm\ (e_b-e_{b+1}).
+\]
+The two parenthesized vectors have disjoint supports. Their sums
+on a consecutive interval can both be nonzero only on \(D\).
+In fact the interval must reach both \(a\) and \(b\) while
+excluding their outer neighbors whenever present.
+The cost of an interval \(I\) for a scalar response \(y\) is
+\(\sum_I y_i^2-(\sum_Iy_i)^2/|I|\).
+Thus all replies except the one on \(D\) agree for \(y^+,y^-\).
+On \(D\) the two costs are \(2-4/l\) and \(2\). Their relative
+error intervals are disjoint whenever \(l<1+1/\eta\).
+Every interval of length from 2 through
+\(\min\{n,\lfloor1/\eta\rfloor\}\) must therefore be queried.
+Counting these intervals proves the bound.
+\end{proof}
+
+This argument concerns access to every entry of the cost table.
+It does not give a lower bound on the arithmetic of finding a
+partition from raw responses.
+
+Superadditivity alone is also insufficient for the upper bound.
+For each interval \(D\) of length at least two, the two abstract
+cost functions
+\[
+ I\longmapsto {\bf1}_{\{D\subseteq I\}},
+ \qquad
+ I\longmapsto {\bf1}_{\{D\subsetneq I\}}
+\]
+are nonnegative, superadditive on consecutive blocks, and zero
+on singletons. They differ only on \(D\). A predetermined scheme
+giving relative error less than one on every entry for this
+whole class must query every such \(D\).
+
+\section{Compression of past starting positions}\label{sec:compression}
+
+We now turn to raw observations. This section isolates the parts
+of the causal algorithm that require only the basic inequalities
+for interval costs. The next section supplies the local computations
+from regression.
+
+\subsection{Normalization and zero design rows}
+
+If \(X_t=0\), its contribution \(w_t\norm{Y_t}_2^2\) is common
+to all partitions of any prefix containing it. Replace the response
+on that row by zero and keep its original contribution in a separate
+prefix sum \(Z_t^0\). On a nonzero design row any one response row
+can be interpolated by a coefficient matrix. Every singleton now
+has zero cost.
+
+Divide the modified interval costs by \(\lambda\), equivalently
+using weights \(w_t/\lambda\). Until the end of the causal proof
+write \(C(i,t]\) for these normalized costs and \(F_t\) for the
+normalized optimum with penalty one. They satisfy
+\begin{equation}\label{eq:basicconditions}
+ C(i,t]\ge C(i,j]+C(j,t]\ge0,\qquad C(t-1,t]=0.
+\end{equation}
+The original reported cost will be \(\lambda P_t+Z_t^0\).
+A nonnegative common summand preserves a multiplicative guarantee.
+
+Choose powers of two
+\begin{equation}\label{eq:parameters}
+ K=\min\{2^k:2^k\ge16/\epsilon\},\qquad
+ R=\min\{2^k:2^{2k}\ge K\},\qquad
+ \eta=1/R,\quad\theta=R^{-2}.
+\end{equation}
+They satisfy \(K\ge16\), \(\theta\le1/K\), and
+\[
+ \frac1{1-\theta}\le1+\frac2K .
+\]
+Doubling and squared comparisons suffice to determine the
+parameters. We defer the cost of initializing them for very short
+streams to Section~\ref{sec:total}.
+
+\subsection{Basic intervals and forced boundaries}
+
+Starting at the first row, extend the current basic interval while
+its cost is at most one. When a new row would make the cost exceed
+one, close the basic interval just before that row and begin a new
+one with the row. The row fits by itself. When the new basic
+interval would be the \((K+1)\)-st of the current phase, force
+a cut immediately before its first row and start a new phase
+with that row. A \emph{phase} begins at the start of the input
+or just after a forced cut and extends to the next forced cut
+or the current end of the input. Basic intervals are numbered
+from one to at most \(K\) within each phase.
+
+For any current prefix, write \(F_t^\circ\) for the optimum with
+the forced boundaries already imposed. A boundary just before a
+new row is imposed when classifying that row. This convention
+does not change the optimum at the boundary itself.
+
+\begin{lemma}\label{lem:forced}
+If a nonempty prefix meets \(h\) basic intervals, including the
+last unfinished one, then
+\[
+ F_t\ge1+\lfloor h/2\rfloor,\qquad
+ F_t\le F_t^\circ\le(1+2/K)F_t.
+\]
+Both \(F_t\) and \(F_t^\circ\) are nondecreasing in \(t\).
+\end{lemma}
+
+\begin{proof}
+Pair consecutive basic intervals starting from the beginning,
+using disjoint pairs. The first interval of each pair and the first
+row of the second already have cost greater than one.
+If a proposed partition cuts inside the union of a pair, charge
+one such cut to the pair. The charged cuts are distinct.
+Every uncut pair lies in one segment of the partition. In each
+segment, superadditivity charges more than one unit of residual
+to each of its disjoint uncut pairs. The initial segment penalty
+and these charges give the first inequality.
+
+The number of forced boundaries is \(\lfloor(h-1)/K\rfloor\).
+Adding a cut increases the penalty by one and cannot increase the
+residual. This proves the upper bound using \(h\le2F_t\).
+Truncating any feasible partition at the previous row gives a
+feasible partition there of no larger cost, including when the
+last segment becomes empty and is removed.
+\end{proof}
+
+\subsection{The reported cost and a monotone upper bound}
+
+The algorithm maintains two numbers at each time. The value \(P_t\)
+is the actual cost of the reported chain of parents. The value
+\(A_t\) is the number used to compare future candidates.
+Initially \(P_0=A_0=0\).
+
+Processing is organized in units of consecutive raw observations
+within a phase. A unit begins after time \(s\). Its length is
+reserved in advance, subject to early termination at a phase
+boundary or the end of the input. The reservation schedule will
+be specified later.
+
+For this unit some old indices \(i<s\) from the phase are selected
+as representatives. All indices \(i\ge s\) with \(i<t\) are
+retained at time \(t\) in the unit. For each retained index the
+algorithm uses a cost \(U(i,t]\) satisfying
+\begin{equation}\label{eq:edgeupper}
+ C(i,t]\le U(i,t]\le(1+2/K)C(i,t].
+\end{equation}
+It also always includes the direct candidate with exact cost from
+the beginning of the current basic interval. Thus if this interval
+starts at \(u+1\), the candidate \(A_u+1+C(u,t]\) is available
+even if \(u\) is absent from the selected old indices.
+
+Let \(b_t\) be the smallest of the resulting candidates
+\(A_i+1+U(i,t]\), and let \(j_t\) be a witnessing index.
+For a direct candidate use \(U=C\). Set
+\begin{equation}\label{eq:states}
+ P_t=P_{j_t}+1+C(j_t,t],\qquad
+ A_t=\max\{A_{t-1},b_t\}.
+\end{equation}
+The parent is the one obtained for \(b_t\), also when the maximum
+raises the bound \(A_t\).
+
+\begin{lemma}\label{lem:span}
+The states satisfy \(F_t\le P_t\le A_t\).
+For a basic interval beginning after \(u\) one has
+\begin{equation}\label{eq:span}
+ A_u\le A_t\le A_u+2
+\end{equation}
+throughout the interval.
+\end{lemma}
+
+\begin{proof}
+Following the parent yields a feasible partition, giving the lower
+bound on \(P_t\). Induction using \eqref{eq:edgeupper} gives
+\(P_t\le b_t\le A_t\). Monotonicity of \(A_t\) is part of the
+update. The extra direct candidate has value at most \(A_u+2\),
+so induction from \(u\) in \eqref{eq:states} proves
+\eqref{eq:span}.
+\end{proof}
+
+\subsection{Representatives at several scales}
+
+Let \(p_0\) be the opening boundary of the phase, with \(p_0=0\)
+in the first phase. Associate a starting boundary \(i\) with the
+basic interval containing row \(i+1\). In particular \(p_0\)
+belongs to basic interval one. The assignment is known when
+row \(i+1\) arrives. For each dyadic length \(\ell\le K\), the
+basic interval numbered \(a\) belongs to the aligned bundle
+numbered
+\[
+ q_\ell(a)=\lfloor(a-1)/\ell\rfloor .
+\]
+At each scale keep a bundle number and a count of basic intervals
+in the bundle. Increment the count on starting a basic interval,
+advancing the bundle number and resetting the count after a full
+bundle. This implements the numbering without a floor operation.
+
+In each bundle process the associated boundaries in increasing
+order. Make a group greedily by including successive indices as
+long as their \(A_i\) are within \(\ell/K\) of the first value
+of the group. Store that first value and the last index of the
+group, updating the latter as the group grows.
+
+For consecutive basic intervals of a bundle, let \(v_0\) be the
+boundary before the first and \(v_j\) the final row of the
+\(j\)-th, using the current last row for an unfinished interval.
+The boundary \(v_j\) also precedes the next basic interval when
+there is one. By \eqref{eq:span},
+\(A_{v_j}-A_{v_{j-1}}\le2\). Telescoping over at most \(\ell\)
+intervals and using monotonicity bounds the variation in a bundle
+by \(2\ell\). The first values of successive groups are separated
+by more than \(\ell/K\), so there are at most \(2K\) groups.
+At a given scale keep the current bundle and its three immediate
+predecessors, when present.
+
+Classify each arriving row before inserting its preceding boundary.
+On opening a phase discard the old phase's lists and reset the
+counters. Advance the bundle windows as required by the new
+classification. At the start of a unit, immediately after
+classifying row \(s+1\), the boundaries already processed for
+grouping in the active phase are exactly
+\(p_0,\ldots,s-1\), an empty list if \(p_0=s\).
+In each retained bundle the groups represent all these boundaries
+assigned to it. The boundary \(s\) has yet to be inserted.
+Using the basic interval number of \(s+1\) as the reference
+number, take the following snapshot.
+\begin{itemize}
+\item At every scale \(\ell\), take the group ends of the bundles
+two and three bundles before the reference bundle, when present.
+\item At scale one also take the ends in the reference bundle
+and its immediate predecessor.
+\end{itemize}
+Sort the collected indices and remove repetitions. The snapshot
+remains unchanged through this unit. After taking it, insert
+\(s\) into the maintained lists. At each subsequent row \(t\)
+of the unit insert \(t-1\) after classification. These insertions
+serve later snapshots. All indices from \(s\) through \(t-1\)
+are also available individually for the current computation.
+
+\begin{lemma}[Forward replacement]\label{lem:rounding}
+There are \(O(K\log(2K))\) old representatives in a snapshot.
+For every old boundary \(i<s\) in the current phase there is a
+representative \(j\) with \(i\le j<s\) such that throughout the unit
+\begin{equation}\label{eq:rounding}
+ A_j-A_i\le\frac2K(1+C(i,t]),\qquad
+ C(j,t]\le C(i,t].
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The list-size bound follows from the number of groups in a bundle
+and the number of scales. Let the basic numbers of \(i+1,s+1\)
+be \(a,b\), respectively. If \(b-a\le1\), use the group at scale
+one containing \(i\). Its last element \(j\) in the snapshot has
+\(A_j-A_i\le1/K\).
+
+Otherwise take the largest dyadic \(\ell\) such that
+\(q_\ell(b)-q_\ell(a)\ge2\). Such a scale exists at one, and
+the difference at scale \(K\) is zero. At twice the selected
+scale the difference is at most one, so at the selected scale
+it is two or three. The bundle containing \(i\) is thus among
+the retained and selected ones. An entire intervening
+bundle of \(\ell\) basic intervals belongs to \((i,t]\). Pairing
+these basic intervals and applying superadditivity, without
+inserting cuts, gives
+\[
+ 1+C(i,t]\ge1+\lfloor\ell/2\rfloor\ge\ell/2 .
+\]
+The group end \(j\) has \(A_j-A_i\le\ell/K\). In both cases its
+index is at least \(i\), so the second inequality of
+\eqref{eq:rounding} follows from inclusion monotonicity.
+\end{proof}
+
+\begin{proposition}[Approximation invariant]\label{prop:invariant}
+With the preceding representatives and any evaluations satisfying
+\eqref{eq:edgeupper}, the updates \eqref{eq:states} give
+\begin{equation}\label{eq:invariant}
+ F_t\le P_t\le A_t\le(1+4/K)F_t^\circ
+                  \le(1+\epsilon)F_t .
+\end{equation}
+The upper-bound induction also holds if an initial sequence of
+states is taken from the exact unconstrained dynamic program,
+with \(A_i=P_i=F_i\) and its actual parents retained.
+\end{proposition}
+
+\begin{proof}
+For any boundary \(p_0\le i<t\) in the active phase, either
+the index is retained or
+Lemma~\ref{lem:rounding} supplies a representative. In the latter
+case,
+\begin{align*}
+ b_t
+ &\le A_j+1+(1+2/K)C(j,t]\\
+ &\le A_i+\frac2K(1+C(i,t])+1+(1+2/K)C(i,t]\\
+ &\le A_i+(1+4/K)(1+C(i,t]).
+\end{align*}
+The same final inequality holds for a retained index. In
+particular \(p_0\) is retained individually when \(p_0=s\).
+When \(p_0<s\), it was processed with the first basic interval
+and is covered by the same replacement argument as any other
+old boundary.
+
+Use an optimum last boundary of \(F_t^\circ\) for \(i\) and apply
+the inductive upper bound on \(A_i\). This proves
+\(b_t\le(1+4/K)F_t^\circ\).
+The maximum in \eqref{eq:states} has the same bound by monotonicity
+of \(F^\circ\). Lemmas~\ref{lem:span} and~\ref{lem:forced} give
+the other inequalities, using
+\[
+ (1+4/K)(1+2/K)=1+6/K+8/K^2\le1+\epsilon .
+\]
+
+For an exact initial sequence, \(F_i\) is nondecreasing and
+\(F_i\le F_u+2\) on a basic interval beginning after \(u\).
+It obeys \(F_i\le F_i^\circ\). These are precisely the needed
+properties of the initial values. Earlier exact parents may cross
+boundaries that would have been forced in the approximate program.
+They are feasible for the original problem, and the induction only
+uses the forced optimum as an upper comparison.
+\end{proof}
+
+The direction of replacement is significant. Moving a boundary
+forward preserves the inequality on interval costs. The monotone
+array \(A\) controls the price of this move. The actual cost
+array \(P\) records the decisions even when \(A\) was raised by
+monotonicity.
+
+\section{Causal use of the angle test}\label{sec:causal}
+
+\subsection{Atoms for a processing unit}
+
+Suppose a unit starts after time \(s\) and reserves \(b\) future
+rows. Concatenate the sorted old representative boundaries with
+\[
+ s,s+1,\ldots,s+b-1.
+\]
+For successive boundaries \(i,i'\) in this list, make \((i,i']\)
+one atom, and end the last atom at \(s+b\). Future atoms are
+reserved by position only. Past atoms can contain many original
+observations. Their statistics are obtained by subtracting the
+original prefix statistics at their two boundaries.
+
+The resulting table contains an atom boundary for every selected
+start. Each future row is an ending boundary. No old endpoint
+needs a new output. If the first representative lies strictly
+after the phase boundary, the earlier rows are not needed in this
+table. For every pair actually used, the union of its atoms is
+the full original interval between its two endpoints. In particular,
+the observations passed over when choosing representatives are
+still included in its cost.
+
+We use the dyadic subdivision of Section~\ref{sec:rectangles},
+padding the reserved atom count to a power of two \(B\). The
+following lemma specifies how to operate it before the assigned
+positions are filled.
+
+\begin{lemma}[Refinement by right prefixes]\label{lem:causal}
+At each new column the available starting atoms can be partitioned
+into direct pairs and good rectangles restricted to this column,
+using only data already read. For any off-diagonal node \(I\times J\)
+the row data of all of \(I\) and the middle \(M\) are available
+at the first visit. Once the node becomes bad it can be left
+permanently subdivided.
+
+Over the unit, every visited node is contained in the static tree
+constructed on the completed unit with unfilled positions set to
+zero. A node of width \(w\) needs at most one initialization and
+\(O(w)\) tests, query operations, and routing operations in total.
+\end{lemma}
+
+\begin{proof}
+At a column, descend the diagonal recursion only through the half
+containing the column. If it is in the right half, also process
+the off-diagonal rectangle from the left half to the right half.
+A diagonal singleton is evaluated exactly.
+
+At an off-diagonal node \(I\times J\), test its full left design,
+its fixed middle, and the prefix of \(J\) ending at the present
+column. The right prefix starts at the original beginning of
+\(J\), including when the node was first opened partway through
+\(J\). If the test succeeds, use the node for that column. If it
+fails, including on the first failing column, send the column to
+the two children formed by both halves of \(I\) and the unique
+half of \(J\) containing the column. A width-one pair is evaluated
+directly. For an already subdivided node do the same routing
+without testing again.
+
+Induction on width proves the disjoint covering assertion. Since
+\(I<J\), at first visit all of \(I\), the middle, and the past
+values attached to the starting boundaries in \(I\) are known.
+Lemma~\ref{lem:restrict} and the eventual comparison in
+Lemma~\ref{lem:test} show that a failure persists under further
+right extension. The successful earlier columns retain their
+original evaluations.
+
+For counting, complete the table by zero rows only in the analysis.
+Every proper off-diagonal ancestor of a visited node was bad at
+some earlier or current prefix and is still bad in the completed
+tree. Diagonal ancestors always split. The visited node therefore
+appears in that static tree, possibly as an internal node.
+Each node sees at most the number of columns in its own right
+block. The initial construction, when needed, takes place once.
+\end{proof}
+
+It would be insufficient here to count only terminal rectangles
+of the static tree. A node can provide successful evaluations for
+many columns before being subdivided.
+
+\subsection{Affine minimization at a good node}
+
+In this subsection the Grams and costs include the normalization
+by \(\lambda\) from Section~\ref{sec:compression}. Fix a visited
+off-diagonal node \(I\times J\). Write \(M\) for its middle,
+\(H=H_M\), \(\gamma=\beta_M\), and \(C_0=C(M)\).
+For a row of the node let \(A'\) be its left suffix, and for an
+arriving column let \(B'\) be its right prefix. Define
+\[
+ u_i=C(A'M)-C_0,\qquad v_t=C(MB')-C_0,
+ \qquad
+ a_i=H(\beta_{A'M}-\gamma),\quad z_t=\beta_{MB'}-\gamma,
+\]
+where \(i\) is the original starting boundary and \(t\) the
+original endpoint. For successful columns Lemma~\ref{lem:local}
+gives the edge upper estimate
+\begin{equation}\label{eq:affine}
+ U(i,t]=\frac{C_0+u_i+v_t-2\ip{a_i}{z_t}}{1-\theta}.
+\end{equation}
+By \eqref{eq:upper} this satisfies \eqref{eq:edgeupper}.
+To find the minimum over \(I\), form the functions
+\begin{equation}\label{eq:planes}
+ f_i(z)=A_i+1+\frac{u_i-2\ip{a_i}{z}}{1-\theta}
+\end{equation}
+at first successful use of the node. Having minimized them at
+\(z_t\), add the common term \((C_0+v_t)/(1-\theta)\).
+In particular the division in \eqref{eq:affine} applies to every
+part of the corrected interval cost. The previous state and the
+unit penalty retain their original scale.
+
+Flattening a \(d\)-by-\(p\) matrix gives \(D=dp\) coordinates.
+Thus a node of width \(w\) requires the static minimum of \(w\)
+affine functions in \(D\) variables at at most \(w\) points that
+may arrive after its construction. Both the value and a
+minimizing index are needed. Exact costs from \eqref{eq:stats}
+are used at direct pairs, including any nonsingleton old atoms,
+and in the additional basic-interval candidate. The true cost of
+the winning edge is evaluated separately for \eqref{eq:states}.
+
+The affine functions at a node have no dependence on the unfilled
+right positions. The use of a singular middle is legitimate by
+the independence of the correction from the chosen normal-equation
+solutions. With an empty middle, \(H=0\) and the cross term vanishes.
+
+\subsection{Reservation and total atom count}
+
+The number of basic intervals in a phase and the number of raw
+rows in a unit serve different purposes. Let
+\begin{equation}\label{eq:B0}
+ B_0=K(1+\log_2 K).
+\end{equation}
+Within a new phase reserve successive unit lengths
+\(1,2,4,\ldots\), each new length capped at \(B_0\). Thereafter
+reserve \(B_0\) rows at a time. When a phase ends early, close
+the unit before the row that starts the next phase. That row is
+classified before the next snapshot.
+
+\begin{lemma}\label{lem:reservations}
+With the schedule \eqref{eq:B0}, the padded atom counts of all
+units through any arrival \(n\) satisfy
+\[
+ \max B=O(K\log(2K)),\qquad \sum B=O(n).
+\]
+The extra work for maintaining, collecting, and sorting the lists
+of representatives is \(O(n\log(2K))\).
+\end{lemma}
+
+\begin{proof}
+In the doubling part of a phase the past representative count is
+at most the number of raw rows already read in the phase. For the
+successive powers of two this is less than the next reservation.
+The first capped reservation has at most a constant multiple of
+\(B_0\) past rows. Even if the phase ends during a reservation, the
+sum of these reservations and past counts is bounded by a constant
+times the number of rows reached in the phase. This follows from
+the geometric sum of the completed reservations, treating a phase
+of length one separately.
+
+After the cap is reached, Lemma~\ref{lem:rounding} bounds each
+past count by \(O(B_0)\). Every new such reservation can be
+charged to the preceding completed reservation of size \(B_0\).
+Padding to a power of two costs a factor less than two. Summing
+over phases proves both atom bounds.
+
+Each new index enters one group at each of \(1+\log_2 K\)
+scales. Extending the current group or opening a new one takes
+constant time per scale. Discarded bundle lists can be released
+in time proportional to their creation. Checking the scale
+headers, including empty lists, costs \(O(\log(2K))\) per unit.
+Every unit processes at least one raw observation, so this costs
+\(O(n\log(2K))\) in total.
+
+To bound collection before removing repetitions, let
+\(\Delta=b-a\) be the difference of the reference and stored
+basic numbers. A bundle difference of two or three at scale
+\(\ell\) implies \(\ell<\Delta<4\ell\). Only a constant number
+of dyadic scales can satisfy these inequalities for a fixed
+index. The additional collection at scale one also contributes
+at most one occurrence of that index. Thus the number collected
+is at most a constant times the number of distinct representatives.
+Collection, sorting and removal of repetitions take
+\(O(B\log(2B))\) time per unit apart from the header checks.
+The two atom bounds complete the estimate.
+\end{proof}
+
+\section{Affine minima in at most two variables}\label{sec:plane}
+
+We give a construction for the local operations in
+\eqref{eq:planes}. It allows arbitrary finite real query coordinates
+with no advance bound on their size. The power diagram interpretation
+follows by writing
+\[
+ a_i\cdot z+b_i
+ =\norm{z-c_i}_2^2-r_i^2-\norm z_2^2+M,
+ \qquad c_i=-a_i/2,\quad r_i^2=\norm{c_i}_2^2-b_i+M,
+\]
+where \(M>\max_i b_i\). This identity also explains the linear
+size of the planar subdivision. We use its affine description
+throughout.
+
+\begin{lemma}[Planar affine minima]\label{lem:planes}
+For \(u\ge1\) affine functions in at most two variables, one can
+construct a deterministic static structure in
+\(O(u\log(2u))\) arithmetic operations and words. It returns a
+minimum and one minimizing index at any later point in
+\(O(\log(2u))\) operations.
+\end{lemma}
+
+\begin{proof}
+Add a dummy coordinate if necessary. Label the functions by
+\(i\in\{1,\ldots,u\}\) and write
+\(f_i(x,y)=a_i x+b_i y+c_i\).
+
+\medskip
+\noindent\emph{General position and the frame.}
+We use symbolic perturbation in the spirit of Simulation of
+Simplicity. With a positive formal parameter \(\xi\), replace
+the coefficient triple of function \(i\) by
+\[
+ (a_i,b_i,c_i)+\xi(i,i^2,i^3).
+\]
+All horizontal slopes \(a_i+\xi i\) are distinct. Three slope
+pairs are affinely independent, and four graphs have no common
+point. Indeed the highest-order coefficients of the relevant
+determinants, with an additional column of ones, are nonzero
+Vandermonde determinants. A pairwise equality line is nonhorizontal
+and is the graph of \(x\) as an affine function of \(y\).
+Every triple vertex has coordinates which are ratios of
+polynomials in \(\xi\) of degrees at most two. Use the rectangle
+\[
+ -\xi^{-8}\le x\le\xi^{-8},\qquad
+ -\xi^{-4}\le y\le\xi^{-4}.
+\]
+For sufficiently small \(\xi\), all triple vertices are strictly
+between the two horizontal sides. Every pairwise equality line
+lies strictly between the vertical sides throughout this strip.
+For the latter assertion the horizontal slope difference has a
+nonzero term of degree at most one, so the possible growth of
+the line's \(x\)-coordinate is \(O(\xi^{-5})\).
+
+A query \((x,y)\) is located at \((x,y+\xi^3)\). It lies in the
+frame for every fixed finite real query and sufficiently small
+\(\xi\). The coefficient of \(\xi^4\) in a pairwise difference at
+this point is \(i^2-j^2\ne0\), so the point is off every equality
+line. Its height also differs from every triple-vertex height.
+Write a triple-vertex height as \(N(\xi)/D(\xi)\) using the
+slope determinant as denominator. The Vandermonde calculation
+gives \(\deg D=2\), and \(\deg N\le2\). Thus \(\xi^3D\) has
+degree five, exceeding the degrees of both \(yD\) and \(N\)
+whenever those polynomials are nonzero. Consequently
+\((y+\xi^3)D-N\) cannot vanish identically. The horizontal
+frame heights are avoided as well.
+
+All comparisons below use the sign of the lowest nonzero Laurent
+coefficient of a bounded-degree expression after clearing
+denominators with their signs accounted for. Every vertex is stored
+by the original two planes and a frame side, or by three original
+planes, or as a frame corner. In particular the description depth
+does not increase under merges. Calculations involving a constant
+number of these objects have constant arithmetic cost. For each
+finite set of operations their signs agree with those for a
+sufficiently small positive real \(\xi\). At a query the returned
+label is evaluated at the original point with the original
+coefficients. Strict inequalities of the original input persist
+for small \(\xi\), so this gives a genuine minimizer, also in
+degenerate inputs.
+
+\medskip
+\noindent\emph{Construction of the diagram.}
+A cell on which a given plane is lowest is the intersection of
+the frame with halfplanes and is convex. Store its boundary in
+cyclic order, with adjacency across each internal edge.
+The nonempty two-dimensional cells number at most \(u\).
+The subdivision has linear size by Euler's formula and the degree
+sum, since every vertex other than a frame corner has degree at
+least three. In general position every interior vertex has degree
+three. Boundary incidences with equality lines likewise have
+bounded degree.
+
+Sort once by increasing horizontal slope and recursively construct
+the diagrams for the two halves of the list. Let their lower
+envelopes be \(f_-,f_+\), with the smaller slopes in the first
+half. For any fixed \(y\), increasing \(x\) by \(h>0\) changes
+\(f_--f_+\) by at most
+\[
+ h\bigl(\max_{i\in-}a_i'-\min_{j\in+}a_j'\bigr)<0,
+\]
+where primes denote perturbed coefficients. On the left frame
+edge the difference is positive and on the right it is negative.
+The equality set is therefore a single continuous polygonal chain
+\(x=x(y)\) running from bottom to top. Continuity follows locally
+from continuity of the two envelopes and the uniform strict
+slope separation. A simultaneous scan of the two bottom boundaries
+locates the first point of the chain and its two incident cells.
+
+In each old cell keep the two boundary chains from its lowest to
+its highest height, using the horizontal frame edges as ends.
+Put a forward pointer on each chain. When the cell is entered or
+reentered, advance its pointers to the current height. Until the
+next of the four current chain endpoints, the two cells have four
+linear side constraints. The equality line of their labels can
+be followed up to this height or until its first exit through a
+side, by a constant number of linear comparisons. At an exit
+record the crossing on the old edge and move to the adjacent cell.
+At an endpoint height advance all applicable pointers. In moving
+past an entry point use the portion immediately above it.
+
+An interior crossing of the equality chain through a vertex of
+an old diagram, or simultaneously through edges of both diagrams,
+would require four planes at the same value. This was excluded
+by the perturbation. An actual crossing is transverse by independence
+of the three slopes and gives a vertex of the merged diagram.
+There are consequently \(O(u)\) crossings. The height never
+decreases, so the total number of pointer advances over all cells
+is \(O(u)\), including reentries. The walk takes linear time.
+
+To finish the merge, the crossing lists on old nonhorizontal
+edges are already in height order. Each horizontal frame side
+has just one crossing. Mark the old vertices according to which
+side of the chain they are on, starting at the left bottom corner
+and propagating along the old edge graph, changing side according
+to the parity of the crossings on each edge. Each old diagram
+including its frame has connected edge graph. The side assignment
+is consistent since the chain is the graph of a continuous
+function of height. This also assigns the side of each open piece
+of an old edge. Keep the larger-slope diagram to the left and the
+smaller-slope diagram to the right, and insert the new chain.
+Shared crossing records identify the endpoints of the new pieces.
+At bounded-degree vertices the incident labels and sides determine
+the cyclic connections in constant time. Scanning the surviving
+edges in these connections restores the cell lists, with empty
+cells dropped. This finishing step is linear. The recurrence for
+the diagram is thus the balanced two-child recurrence with linear
+merge cost, giving \(O(u\log(2u))\) time.
+
+\medskip
+\noindent\emph{Queries.}
+Sort the final vertices by height, grouping equal heights. On
+each open horizontal strip between consecutive heights the
+intersected internal edges have a fixed left-to-right order.
+Sweep upwards, deleting ending edges and inserting beginning
+edges at a common event height as a batch. Comparisons for deletions
+can use the preceding open strip, and comparisons for insertions
+the following one. Representatives of strips may be their
+mid-heights. Remaining edges preserve order through the event.
+There are \(O(u)\) edge updates.
+
+Keep a version of the balanced search tree of edges for each
+strip by copying updated search paths. This is the usual sweep
+principle of persistent point location
+\cite{ST}. For clarity, a height-balanced binary tree
+suffices here. Maintain child heights differing by at most one,
+using single or double rotations on return from an update when
+the difference becomes two. If the taller child is at least as
+high on its outer side as on its inner side, rotate it to the
+root of the affected subtree. Otherwise rotate its inner child
+up first and then to the root. In the first case the two child
+heights of the taller child are equal or its outer height is one
+larger. In the second they differ by one with the inner one
+larger, and the two children of that inner child differ by at most
+one. Substitution in the subtree heights restores the invariant
+with a height change of at most one. The minimum node count at
+height \(h\) is at least one plus the minimum counts at heights
+\(h-1,h-2\). Thus the height and the number of copied nodes and
+rotations per update are \(O(\log(2u))\). Old roots are retained.
+
+Binary search on the heights locates a query strip. Search its
+version for the rightmost internal edge strictly left of the
+query at its height. The desired label is on the right of that
+edge. If there is no such edge, the plane with largest horizontal
+slope is lowest at the left frame edge. The single-plane case
+uses that label everywhere. The query and preprocessing bounds
+follow.
+\end{proof}
+
+\section{Affine minima in higher fixed dimension}\label{sec:high}
+
+For \(D\ge3\), let \(h=D+1\) and \(q=\lfloor h/2\rfloor\).
+The local search problem is equivalent to upward ray shooting in
+the polyhedron
+\[
+ \{(z,y): y\le a_i\cdot z+b_i\text{ for every }i\}.
+\]
+If \(B_*\) is the maximum absolute value of a coefficient or
+intercept, the starting height
+\(-1-B_*(1+\sum_j|z_j|)\) is strictly interior. In particular no
+bound on future \(z\) is needed. For the related problem of ray
+shooting in convex polytopes, see Matou\v{s}ek and
+Schwarzkopf~\cite{MS}. We derive the tradeoff for the affine
+case below, specifying the determinism, arithmetic and label
+guarantees. The proof uses a finite family of possible regions
+in a weighted partial partition, related to the range-searching
+method of Sharir and Shaul~\cite{SS}.
+
+\begin{lemma}[Higher-dimensional affine minima]\label{lem:high}
+For fixed \(D\ge3\), let
+\[
+ e=\frac{2q}{q+1}+\delta',\qquad 1<e<2,\quad\delta'>0.
+\]
+Given \(u\ge1\) affine functions in \(D\) variables, a deterministic
+structure can be built in \(O_{D,\delta'}(u^e)\) time and words.
+It answers an arbitrary subsequent minimum query with one witness
+in \(O_{D,\delta'}(u^{e-1})\) time.
+\end{lemma}
+
+We first supply three elementary ingredients. Constants in this
+section may depend on fixed dimensions and on the number of
+inequalities in a region. Repeated points in a list count with
+their multiplicities.
+
+\subsection{Finite samples for linear tests}
+
+Fix the ambient dimension and a bound \(k\) on the number of
+affine sign tests on a point. We allow Boolean combinations of
+these tests, including equality tests, with the coefficient
+vectors of the affine forms varying independently. A sample is
+a \(\rho\)-net on a nonempty list if it meets every range
+containing more than a fraction \(\rho\) of the list. For a
+probability distribution use the corresponding probability
+mass. An empty input list requires no sample.
+
+\begin{lemma}\label{lem:net}
+For \(0<\rho<1\), a \(\rho\)-net of size
+\(O(\rho^{-1}\log(2/\rho))\) for such a family exists on every
+nonempty finite list and for every probability distribution
+of finite support. For fixed \(0<\rho<1\), a net of this size
+on a list of length \(m\ge1\) can be found deterministically in
+\(O_\rho(m\log^{c_\rho}(2m))\) arithmetic operations, for a
+constant \(c_\rho\).
+\end{lemma}
+
+\begin{proof}
+The number of different subsets induced on \(l\) given points
+is at most \(C(l+1)^c\) for fixed \(C,c\). For one affine test,
+the signs are the faces of the arrangement of the \(l\) dual
+hyperplanes in coefficient space. The number of full-dimensional
+regions of \(l\) hyperplanes in dimension \(k\) is at most
+\(\sum_{j=0}^k\binom lj\), by inserting the last hyperplane and
+counting regions on it. Lower-dimensional faces can be counted
+by choosing a maximal independent set of their equality constraints
+and applying the same bound on that flat.
+
+For a single test, enumerate realizable sign vectors by inserting
+one constraint at a time and extending each current vector by its
+possible signs. Feasibility in the coefficient space is a linear
+problem, including strict inequalities. Replace equalities by
+pairs of weak inequalities and successively eliminate a variable
+between all its lower and upper bounds. A strict bound makes the
+resulting comparison strict. The number of elimination steps is
+fixed, so the work is polynomial in \(l+1\).
+
+Take all tuples of at most \(k\) single-test sign vectors and
+apply the allowed Boolean rules coordinate by coordinate. The
+number of rules is bounded in terms of \(k\), and independence
+of the coefficient vectors makes every such tuple realizable.
+This proves polynomial growth and polynomial-time enumeration
+of the traces. When an application couples the coefficients of
+several tests, we use a net for the family with independent
+coefficients. It meets every sufficiently large range of the
+constrained subfamily as well.
+
+For existence use the Haussler--Welzl double-sampling argument.
+Take two independent samples of size \(l\) with
+replacement. If the first misses a range of mass greater than
+\(\rho\), the second contains at least \(\rho l/2\) points of
+that range with probability at least \(1/2\) for
+\(l\ge8/\rho\), by the variance bound for a binomial variable.
+Choose a missed range using the first sample alone. Equivalently
+randomly divide the combined sample into two equal parts. For
+a fixed trace with at least \(\rho l/2\) occurrences the probability
+that they all lie in the second part is at most \(2^{-\rho l/2}\).
+The union bound gives failure probability at most
+\[
+ 2C(2l+1)^c\,2^{-\rho l/2}.
+\]
+This is less than one for a sufficiently large constant multiple
+of \(\rho^{-1}\log(2/\rho)\).
+
+For deterministic nets we draw on the work of Matou\v{s}ek
+and of Chazelle and Matou\v{s}ek. We give the merging and
+conditional-expectation construction needed for our arithmetic
+bound. Pad the list to a power of two less than \(2m\)
+by repeating some entries, with no padding if already a power of
+two. Every range of original mass greater than \(\rho\) has padded
+mass greater than \(\rho/2\). Let \(H\) be the height of a balanced
+binary tree on the padded list, and set
+\(\nu=\rho/(8(H+1))\). At a merge, approximate the equally weighted
+union of two child lists of equal length by a list of length \(l_0\)
+with error at most \(\nu\) on every trace. Use copies of a singleton
+as initial lists and the same \(l_0\) at all levels.
+
+Take \(l_0=C_\rho(H+1)^4\), with \(C_\rho\) a sufficiently
+large fixed positive integer, so that
+\[
+ 2C(2l_0+1)^c\exp(-2l_0\nu^2)<1 .
+\]
+For a Bernoulli variable of mean \(p_0\), the logarithm of its
+centered exponential moment has value and derivative zero at the
+origin and second derivative at most \(1/4\), being a Bernoulli
+variance under exponential weighting. The exponential Markov
+inequality, optimized at parameter \(4\nu\) for the mean deviation,
+gives the two tails bounded by \(2\exp(-2l_0\nu^2)\).
+Thus the expected number of bad traces under independent sampling
+at a merge is less than one. The displayed exponential bound
+is used only to prescribe a sufficiently large integer constant.
+Enumerate the traces on the union. Fix successive sample choices
+by minimizing the conditional expectation of the number of bad
+traces. Each expectation is a finite sum of binomial probabilities
+using the empirical frequencies on the union and the counts already
+fixed. These are computable by arithmetic and comparisons in time
+polynomial in \(l_0\). The final number of bad traces is zero.
+
+The errors add to at most \(H\nu<\rho/8\) at the root. A
+\(\rho/4\)-net of the root list is therefore a \(\rho\)-net of
+the original list. Find it by exhaustive enumeration of samples
+of the size given by the existence argument, checking all root
+traces. For fixed \(\rho\) the exponent of this enumeration is
+constant. There are \(O(m)\) merges, each of cost polynomial in
+\(\log(2m)\) with constants depending on \(\rho\).
+\end{proof}
+
+The polynomial logarithmic overhead here is harmless for the
+strictly superlinear exponents of Lemma~\ref{lem:high}. We will
+always choose the sampling parameters as constants before
+constructing a search tree.
+
+\subsection{Small covers by simplices}
+
+\begin{lemma}\label{lem:poly}
+A bounded polytope given by \(l\) inequalities in fixed dimension
+\(h\) can be covered from within by \(O_h((l+1)^q)\) closed
+simplices, allowing lower-dimensional ones. The upper boundary
+of a polytope over a box in \(\R^{h-1}\), bounded above by
+\(l\ge1\) affine functions and below by a common sufficiently
+low horizontal plane, has a projected cover of the same order
+by simplices, each
+with a minimizing label. When \(l\) is bounded by a constant,
+the covers can be constructed using a bounded number of arithmetic
+operations and comparisons.
+\end{lemma}
+
+\begin{proof}
+We use the simple-polytope vertex count associated with
+McMullen's upper bound theorem. Only the order bound is needed.
+First suppose the polytope is full-dimensional and simple, so
+exactly \(h\) independent facets meet at a vertex. Choose a linear
+functional nonconstant on each edge. At a vertex with \(i\le q\)
+descending edges, fix to equality the \(i\) facets whose equalities
+are released along those edges. In the resulting face every
+remaining incident edge ascends. The vertex is the unique minimum
+of the functional on the face. Indeed the active inequalities
+give linear local coordinates at the vertex, in which every
+feasible direction in this face is a nonnegative combination
+of the remaining edge directions. If there are more than \(q\)
+descending edges, use the ascending ones and take a maximum.
+The number of vertices is consequently at most
+\(2\sum_{i=0}^q\binom li\). Each vertex belongs to at most \(h!\)
+maximal face chains, since its face lattice locally is that of
+the coordinate orthant. Choosing the average of the vertices of
+each nonempty face and coning its subdivided boundary to this
+relative interior point gives a subdivision indexed by face
+chains. The count proves the assertion. For upper faces use their
+subdivision with their defining labels and project.
+
+For a general bounded polytope test emptiness by linear
+elimination, returning the empty cover if necessary. Discard
+vacuous constant constraints. For the upper-boundary construction
+write the base box as \(\prod_k[L_k,U_k]\) and the upper graphs
+as \(y=a_j\cdot z+b_j\). Put
+\[
+ d_k=1+\max\{\abs{L_k},\abs{U_k}\},\qquad
+ M=1+\max_j\left(\abs{b_j}+\sum_k d_k\abs{a_{j,k}}\right).
+\]
+Use the bottom plane \(y=-M\). It lies strictly below every graph
+even on the enlarged box \(\prod_k[-d_k,d_k]\).
+
+Write the inequalities, including the frame and bottom when
+present, as \(A_jx\le b'_j\). Perturb their right sides outwards
+to \(b'_j+\sigma^j\), numbering them by distinct positive
+integers and taking \(\sigma>0\) sufficiently small. The perturbed
+box stays in the enlarged box, the upper graphs move upwards,
+and the bottom moves downwards. Every original feasible point
+satisfies all perturbed inequalities strictly. Boundedness follows
+from the unchanged recession cone. Any dependent collection of
+normals has a nontrivial dependence whose corresponding combination
+of perturbed right sides is a nonzero polynomial, by distinctness
+of the powers. Hence no such collection is simultaneously active
+for all sufficiently small positive \(\sigma\), and the perturbed
+polytope is simple.
+
+For each independent set \(S\) of \(h\) rows the candidate vertex
+is the polynomial vector
+\[
+ v_S(\sigma)=A_S^{-1}b'_S+
+             A_S^{-1}(\sigma^j)_{j\in S}.
+\]
+Feasibility and incidence are decided by the first nonzero
+coefficients of the slack polynomials, allowing identically zero
+slacks. There are finitely many bases, so the vertex and face
+incidences stabilize for all sufficiently small positive
+\(\sigma\). Recover the nonempty faces from their active
+constraints and vertices. Each face average is then polynomial
+in \(\sigma\) as well. Every vertex and average has a limit given
+by its constant term.
+
+Take the limiting convex hull for each simplex of the stabilized
+subdivision. These hulls lie in the original polytope. Every
+original point belongs to the perturbed polytope, and its distance
+to the union of the limiting hulls is at most the maximum
+displacement of a subdivision vertex from its limit, by using
+the same convex coefficients. This displacement tends to zero.
+The finite union of limiting hulls is closed, proving coverage.
+For the upper boundary, over each fixed point of the original
+box the minimum of the perturbed graphs converges to the original
+minimum. The same argument applied to the upper faces gives
+coverage after projection. Each limiting projected hull retains
+its minimizing label by continuity, including at ties.
+
+A limiting hull or its projection has at most \(h+1\) listed
+points. Cover it by the simplices spanned by all nonempty affinely
+independent subsets of these points. Indeed a convex representation
+with dependent support can be varied along a nonzero affine
+dependence until a coefficient first becomes zero, preserving
+nonnegativity and the represented point. Repetition gives
+independent support. Enumerating the subsets and testing their
+independence by elimination takes \(O_h(1)\) operations per hull.
+This changes the cover size by only a dimension-dependent factor.
+
+For bounded \(l\) the numbers of bases, faces and chains, and the
+degrees and numbers of polynomial coefficients in this construction,
+are bounded in terms of \(h,l\). All the stated operations therefore
+use bounded arithmetic and comparisons.
+\end{proof}
+
+In particular the minimum diagram of \(l\ge1\) affine functions on
+any fixed box in \(\R^D\) has a cover of size \(O_D((l+1)^q)\)
+by labeled simplices. The same conclusion suffices on all of
+\(\R^D\) through finitely many compact coordinate charts.
+For a query \(z\), divide \((1,z)\) by its maximum absolute
+coordinate and select a coordinate attaining that maximum,
+breaking ties deterministically. Its normalized value is \(1\)
+or \(-1\). The remaining \(D\) coordinates lie in the corresponding
+box with first homogeneous coordinate nonnegative. The functions
+become linear forms in these homogeneous coordinates, with a
+common positive scale factor for the original values. Each chart
+therefore uses the boxed version of the lemma.
+
+\subsection{Regions chosen from a finite list}
+
+The sites of the affine problem are \(x_i=(a_i,b_i)\in\R^h\).
+For \(y=(z,v)\), put
+\[
+ D_y=\{(a,b):a\cdot z+b<v\}.
+\]
+We will use regions intersecting such a strict halfspace. The
+following finite reduction ensures both containment in the
+ambient space and a bound on the number of intersection patterns.
+
+\begin{lemma}\label{lem:inner}
+Let \(P\) be a list of \(m\ge1\) sites in a fixed box, and fix an
+integer \(r\ge2\). There is a list \(\mathcal B\) of \(r^{O_h(1)}\)
+closed, bounded regions, possibly empty, each an intersection of
+a bounded number of halfspaces depending only on \(h\), with the
+following property.
+For every closed simplex \(C\) in the box some \(B\in\mathcal B\)
+satisfies
+\[
+ B\subseteq C,\qquad
+ \#(P\cap(C\setminus B))\le m/(16r).
+\]
+The number of different lists of regions \(B\) hit by any \(D_y\)
+is \(r^{O_h(1)}\). The list can be built deterministically in
+\(O_{h,r}(m\log^{c_{h,r}}(2m))\) time.
+\end{lemma}
+
+\begin{proof}
+A closed simplex in dimension at most \(h\) is described by at
+most \(l_h\) weak affine inequalities, including pairs of inequalities
+to describe an affine hull if needed. Write each as
+\(c\cdot(x,1)\ge0\), and normalize \(c\) by a positive scalar
+to lie in the unit coefficient box. Zero coefficients cause no
+difficulty.
+
+For a relative open simplex \(\Delta\) in the coefficient box,
+the set of sites for which this sign varies on \(\Delta\) is
+described by the existence of a positive and a negative value
+among the vertices of its closure. Indeed all barycentric
+coordinates in the relative interior are positive, and a strict
+vertex sign is attained sufficiently near that vertex.
+This is a Boolean combination of a bounded number of affine
+tests on the site. Use Lemma~\ref{lem:net} for the family
+allowing independent vertex tests, covering all dimensions of
+\(\Delta\), at fraction \(1/(16l_hr)\).
+
+In the coefficient box, form the arrangement of the hyperplanes
+\(c\cdot(x,1)=0\) for sampled sites \(x\), including the frame.
+Subdivide its faces barycentrically and use the relative interiors
+of all the resulting simplices. Their number is polynomial in
+\(r\) since the dimension is fixed, the arrangement has polynomially
+many faces, and a face chain has bounded length. On each such
+relative interior all sample signs are constant, so at most
+\(m/(16l_hr)\) sites have varying sign there.
+
+For each inequality describing \(C\), select the relative open
+simplex containing its coefficient. Replace the inequality by
+the conjunction of the weak inequalities for all the vertices
+of that coefficient simplex. They imply the original inequality
+by convexity. If a site satisfies the original inequality but
+violates one of the new ones, one vertex value is strictly
+negative. Since the coefficient of the original inequality
+is a combination of the vertices with all weights positive,
+its nonnegative value at the site forces another vertex value
+to be strictly positive. This gives varying sign on the relative
+interior. The union bound over the at most \(l_h\) inequalities
+proves the loss bound. Enumerate all possible choices
+and intersect with the fixed site box. The number of resulting
+regions is polynomial in \(r\), and their individual descriptions
+have bounded complexity independent of \(r\).
+
+For a nonempty bounded region given by these inequalities,
+\(D_y\) hits it exactly when it contains a vertex of the region.
+This uses minimization of a linear functional over a compact
+polytope. Each such vertex gives one affine strict test on \(y\).
+There are polynomially many of these tests in \(r\), so the
+arrangement count in Lemma~\ref{lem:net} bounds the number of
+hit patterns. All arrangements and region lists after sampling
+are of size depending only on \(h,r\), and can be computed by
+enumerating linear systems and their signs. The claimed time
+follows.
+\end{proof}
+
+\subsection{Search trees and a tradeoff}
+
+We first give a structure on \(m\ge1\) sites with query time
+\(O(\log(2m))\) and construction time \(O(m^{q+\zeta})\), for
+any fixed \(\zeta>0\). Use a large fixed integer \(r\).
+Choose a sample of \(O(r\log(2r))\) sites by
+Lemma~\ref{lem:net} as a \(1/r\)-net for unions of at most
+\(D+1\) independent strict affine tests on a site.
+
+To see the required inclusion of range families, let
+\(x_0=(a_0,b_0)\) specify a comparison function. At a chart
+vertex \(v\), let \(w(v)\) be the full normalized homogeneous
+coordinate vector with the fixed chart coordinate restored and
+the coordinates ordered to pair with \((a_i,b_i)\).
+In ordinary affine coordinates the corresponding vector is
+\((v,1)\). The test that site \(x_i\) strictly beats the
+comparison function at \(v\) is
+\[
+ x_i\cdot w(v)<\gamma_v,\qquad \gamma_v=x_0\cdot w(v).
+\]
+A strict improvement somewhere in a closed simplex is equivalent
+to a strict improvement at some vertex, by affinity. There are
+at most \(D+1\) vertices. Allowing the vectors \(w\) and
+thresholds \(\gamma\) of the tests to vary independently includes
+all these ranges, even as the comparison function varies.
+No feasibility test involving products of unknown comparison
+coefficients and unknown vertex coordinates is needed.
+
+Cover the sample minimum diagram in all the charts by
+Lemma~\ref{lem:poly}. For each simplex with its sample label,
+place in its recursive subproblem all sites strictly beating
+that label somewhere in the simplex. The sample misses this
+range, so it has size at most \(m/r\). Omit empty subproblems.
+At query time select a containing simplex by a scan of the
+constant-size cover. Membership is tested by solving for
+barycentric coordinates, checking consistency and nonnegativity,
+also for lower-dimensional simplices. Compare its label with
+the recursive answer if present and return a winner. Strict
+improvement is sufficient even at a tie. For fixed \(r\) the
+query work per level is constant. There are at most
+\(C_D(r\log(2r))^q\) subproblems, each of size at most \(m/r\).
+Choose \(r\) so large that this number divided by \(r^{q+\zeta}\)
+is less than one. The work at a node is
+\(O_r(m\log^{c_r}(2m))\), including conflict-list construction.
+Since \(q+\zeta>1\), summing the recurrence, or using induction
+above a sufficiently large constant base size, proves the
+stated preprocessing bound.
+
+We next give a different tree in which the children are disjoint.
+Fix a rational \(0<\zeta<1/q\) and write
+\[
+ \alpha=1-1/q+\zeta,\qquad
+ t_0=\lfloor r^{1/q-\zeta/3}\rfloor,\qquad
+ b_0=\lfloor m/r\rfloor .
+\]
+Here \(r\) is another sufficiently large fixed integer and
+\(m\ge2r\). The integer \(t_0\) is a constant obtainable by
+fixed integer power comparisons. Find \(b_0\) by integer binary
+search for the largest \(j\) with \(rj\le m\), in
+\(O(\log(2m))\) operations using the doubling convention of
+Section~1.1. At a node, take a \(1/r\)-net \(S\) for the strict
+halfspaces \(D_y\) on its sites. Call \(y=(z,v)\) admissible
+when \(v\le\min_{i\in S}f_i(z)\). Every such halfspace contains
+at most \(m/r\) sites.
+
+Build the finite list from Lemma~\ref{lem:inner} in a box
+containing the sites. In \(y\)-space form the arrangement of
+all the vertex-test hyperplanes of the listed nonempty regions
+and the hyperplanes \(v=f_i(z)\) for \(i\in S\).
+Enumerate the realizable sign vectors, including faces of lower
+dimension, by the linear elimination procedure in
+Lemma~\ref{lem:net}. Keep those satisfying all sample inequalities
+\(v\le f_i(z)\). For each retained vector record which regions
+have a vertex strictly inside \(D_y\), removing duplicate lists
+of regions. This gives exactly the family \(\mathcal Q\) of hit
+patterns of admissible halfspaces. The number of hyperplanes is
+\(r^{O_h(1)}\), so both the number of patterns and the work of
+this enumeration are polynomial in \(r\) for fixed \(h\), and
+independent of \(m\) once \(r\) is fixed.
+
+Start with weight one on every pattern. While at least \(m/2\)
+sites remain unassigned, choose a region \(B\) that contains
+at least \(b_0\) unassigned sites and for which the total weight
+of patterns hitting \(B\) is at most \(1/t_0\) of the full weight.
+Assign any \(b_0\) of these sites to a child associated with \(B\),
+and double the weights of its hitting patterns.
+
+We verify that a selection is always possible. Pick one admissible
+halfspace for each pattern for this existence argument, and give
+these halfspaces probabilities proportional to their weights.
+By Lemma~\ref{lem:net}, there is a sample of
+\(O(t_0\log(2t_0))\) such halfspaces that hits the set of
+halfspaces intersecting any fixed simplex whenever that set has
+probability greater than \(1/t_0\). This is a valid net application
+in \(y\)-space since intersection with a simplex is detected at
+a vertex. The union of the sampled halfspaces contains at most
+\[
+ O(t_0\log(2t_0))m/r\le m/8
+\]
+sites for sufficiently large \(r\). Its complement in the site
+box is a polytope, covered from within by at most
+\[
+ O_h((t_0\log(2t_0)+1)^q)\le r/8
+\]
+simplices by Lemma~\ref{lem:poly}. At least \(3m/8\) unassigned
+sites remain in this complement. One covering simplex contains
+at least \(3m/r\) of them. Its hitting probability is at most
+\(1/t_0\), since it meets none of the sample halfspaces.
+Lemma~\ref{lem:inner} shrinks it to a listed region still containing
+at least \(b_0\) unassigned sites and with no increase in hitting
+weight. This proves existence. The actual choices can be made
+by scanning the finite region list and its patterns, without
+constructing the halfspaces used for this argument.
+
+There are at most \(2r\) selections because \(b_0\ge m/(2r)\).
+If a pattern hits \(k\) selected regions, its final weight is
+\(2^k\), whereas the total weight is at most
+\[
+ |\mathcal Q|(1+1/t_0)^{2r}.
+\]
+Thus every admissible halfspace hits
+\(O_h(\log r+r/t_0)\) selected regions. The remaining unassigned
+sites form one more child of size less than \(m/2\).
+The construction work at the node is bounded by
+\(O_{h,r}(m\log^{c_{h,r}}(2m))\).
+
+At a query \(z\), start with the minimum on \(S\), of value \(v\).
+Search the remaining child and the selected children for which
+\(D_{(z,v)}\) hits their region. An ignored child cannot contain
+a strictly improving site. A witness for the sample minimum is
+already available. For the sizes \(m_j\) of the searched children,
+\begin{equation}\label{eq:contraction}
+ \sum_j m_j^\alpha
+ \le m^\alpha\bigl(2^{-\alpha}
+       +O_h((\log r+r/t_0)r^{-\alpha})\bigr)
+ \le c\,m^\alpha
+\end{equation}
+for some \(c<1\), on choosing \(r\) sufficiently large.
+Indeed the power of \(r\) in the second contribution from \(r/t_0\)
+is \(-2\zeta/3\). The construction stores disjoint subsets of the
+parent list as its children, even if their containing regions
+overlap.
+
+\begin{proof}[Proof of Lemma~\ref{lem:high}]
+For \(1\le u\le(2r)^{q+1}\) use direct evaluation, which meets
+the bounds with constants depending on the fixed parameters.
+For larger \(u\), stop the disjoint-child construction at list
+size at most
+\[
+ b=\max\{2r,\lceil u^{1/(q+1)}\rceil\}
+\]
+and use the first, faster-query structure on each stopped list.
+The ceiling can be found by integer binary search with fixed
+integer power comparisons. In this range
+\(b=\Theta(u^{1/(q+1)})\). Each level of the disjoint tree
+has total list size at most \(u\), and its depth is
+\(O(\log(2u))\). Its preprocessing cost, including the structures
+on stopped lists, is at most
+\[
+ O_{D,\zeta}\bigl(u\log^{c_*}(2u)+u b^{q+\zeta-1}\bigr)
+\]
+for a fixed \(c_*\). By \eqref{eq:contraction}, the sum of the
+\(\alpha\)-powers of sizes of all internal nodes visited by a
+query is at most \(u^\alpha/(1-c)\). Each such node has size
+greater than \(b\) and has a bounded number of children.
+The query time including the stopped structures is therefore
+\[
+ O_{D,\zeta}\bigl((1+(u/b)^\alpha)\log(2b)\bigr).
+\]
+The exponents of \(u\) in the two power bounds are respectively
+\(2q/(q+1)+\zeta/(q+1)\) and
+\((q-1)/(q+1)+q\zeta/(q+1)\). Choose \(\zeta>0\) sufficiently
+small and absorb fixed logarithmic factors in the remaining
+slack \(\delta'\). The storage is bounded by the preprocessing
+time. All returned values are evaluations of original site
+functions. This proves the lemma.
+\end{proof}
+
+This proof specifies a tradeoff for fixed \(D\) and fixed exponent
+slack. It does not give small constants as either parameter grows.
+
+\section{The one-column, one-response case}\label{sec:scalar}
+
+For completeness we give the scalar local procedure used for the
+last bound in Theorem~\ref{thm:stream}. It uses the exact dependence
+of a constant fit on its total mass. The reduction from an arbitrary
+nonzero scalar design is to replace \(Y_t\) by \(Y_t/X_t\) and the
+weight by \(w_t X_t^2\), including the normalization by \(\lambda\).
+The treatment of zero rows is described at the end of this section.
+
+Let \(W_i,S_i,Q_i\) be respectively the cumulative mass, weighted
+response sum, and weighted squared response sum in the resulting
+constant model. With positive masses,
+\[
+ C(i,t]=Q_t-Q_i-\frac{(S_t-S_i)^2}{W_t-W_i}.
+\]
+For the fractional transition with unit masses, see Miller,
+Peng, Schwartz and Tsourakakis~\cite{Miller}. We need its exact
+minimization for arbitrary positive masses and previously
+determined row weights.
+
+\begin{lemma}[Static scalar search]\label{lem:scalarsearch}
+Given \(u\ge1\) triples \((a_i,b_i,c_i)\) with distinct \(a_i\), put
+\(a_*=\max_i a_i\). For queries \(t>a_*\), \(z\in\R\), the
+minimum and a minimizing index of
+\begin{equation}\label{eq:scalarfamily}
+ f_i(t,z)=c_i-\frac{(z-b_i)^2}{t-a_i}
+\end{equation}
+can be obtained with \(O(u\log(2u))\) deterministic preprocessing
+time and words and \(O(\log(2u))\) time per query.
+\end{lemma}
+
+\begin{proof}
+Consider the parabolas
+\[
+ g_i(x)=c_i+2b_ix-a_ix^2,\qquad g(x)=\min_i g_i(x).
+\]
+Let \(I_g\) be the fixed set of labels strictly lowest on some
+open interval of the original envelope. Distinct \(a_i\) ensure
+that two parabolas cannot coincide on an interval, so pairwise
+ties occur at only finitely many points. By continuity the
+minimum over \(I_g\) equals \(g\) everywhere. Discard the other
+labels, including those occurring only at isolated ties.
+An original arc is now a maximal open interval on which one
+label is strictly lowest among \(I_g\). In particular an isolated
+tie with a discarded label does not split an arc. All subsequent
+strict comparisons use the fixed set \(I_g\).
+
+The sequence of arc labels has length at most \(2u-1\).
+It has no consecutive equal labels and no alternating subsequence
+\(i,j,i,j\), since this would require at least three crossings
+of two quadratics. For the length bound, take the first label,
+with \(k\) occurrences. The sublists between its occurrences
+and after the last occurrence use disjoint sets of other labels,
+by the forbidden alternation. At least \(k-1\) sublists are
+nonempty. Induction on the number of labels, summing the bounds
+on the sublists and adding \(k\), gives at most \(2u-1\).
+Construct the lower envelope by balanced division and merging.
+On a common interval of two child envelopes, compare their two
+quadratics, splitting at at most two roots. Ignore isolated ties
+and join consecutive pieces with the same winning label.
+
+Each finite breakpoint is obtained from a pair of original
+quadratics and can be represented as \(c+d\sqrt e\), with
+\(e\ge0\) and real arithmetic coefficients. Its sign is decided
+by checking signs before comparing squares. To compare two
+such expressions with different radicands, isolate one radical,
+check the signs of the two sides, and when necessary square to
+reduce to a single-radical comparison. The signs between ordered
+roots follow from the leading coefficient and root multiplicities.
+Thus the scan uses a bounded number of arithmetic operations and
+comparisons per piece, with no root extraction. Both the scan
+and the output are linear at each merge. The total preprocessing
+so far is \(O(u\log(2u))\).
+
+For fixed \(t>a_*\) one has
+\begin{equation}\label{eq:scalarmin}
+ f_i(t,z)=\min_x\{g_i(x)+t x^2-2zx\},\qquad
+ x_i(t,z)=\frac{z-b_i}{t-a_i}
+\end{equation}
+for its unique minimizer. Taking the joint minimum over \(i,x\)
+uses only \(g\), so the restriction to \(I_g\) preserves the
+minimum in \eqref{eq:scalarfamily}. If \(I_g\) has one element
+it answers every query. Otherwise we analyze the winning
+intervals in \(z\) as \(t\) decreases from infinity towards
+\(a_*\).
+
+For \(i\in I_g\), parametrize \(z\) by \(z=b_i+(t-a_i)x\).
+Against each \(j\in I_g\setminus\{i\}\) the strict winning
+condition for \(i\) is
+\begin{equation}\label{eq:contact}
+ g_j(x)-g_i(x)-
+ \frac{(b_j-b_i+(a_i-a_j)x)^2}{t-a_j}>0 .
+\end{equation}
+This follows by completing the square at \(x\) for label \(j\).
+Both labels win strictly somewhere in the original lower envelope.
+Hence \(g_j-g_i\) takes both signs and has two distinct real roots.
+On any one original arc of \(i\), the set satisfying
+\eqref{eq:contact} is an interval, possibly empty.
+Indeed the leading coefficient of its left side as a quadratic
+in \(x\) is
+\((a_i-a_j)(t-a_i)/(t-a_j)\). If this coefficient is negative,
+the positive set is an interval. If it is positive, the forbidden
+closed interval contains the entire interval on which \(g_j-g_i\)
+is nonpositive. The arc of \(i\) lies on one side of this latter
+interval. Intersecting the allowed sets over all
+\(j\in I_g\setminus\{i\}\) thus gives an interval on the arc.
+This intersection continues to include the constraints of labels
+whose arcs have disappeared from the sweep. For each original
+arc these intervals in \(x\) shrink as \(t\) decreases, by
+\eqref{eq:contact}. Every original open winning arc has a
+nonempty interval for all sufficiently large \(t\), by testing
+one interior point against the fixed finite set of competitors.
+
+For increasing \(z\), any minimizers of
+\(g(x)+t x^2-2zx\) are nondecreasing in \(x\). To see this, add
+the optimality inequalities for two parameter values \(z_1<z_2\)
+to get \((z_2-z_1)(x_2-x_1)\ge0\).
+For a strict label minimizer \(i\) among \(I_g\), the point
+\(x_i(t,z)\) must be in an original winning arc of \(i\), since
+a smaller or equal competing \(g_j(x_i(t,z))\) would contradict
+strictness in \eqref{eq:scalarmin}. Call an original arc
+surviving at \(t\) if its strict winning interval is nonempty.
+The strict winning intervals in \(z\) occur in the original
+order of the surviving arcs, since each map
+\(x\mapsto b_i+(t-a_i)x\) is increasing and the joint minimizers
+are ordered as above. They cover the real line except for
+finitely many pairwise equalities. Two distinct arcs of the same
+label cannot become
+adjacent while both survive, since \(z=b_i+(t-a_i)x\) maps the
+gap between such arcs to a positive-length gap. The unbounded
+tails survive for all \(t>a_*\), as the label of largest \(a_i\)
+wins for sufficiently large \(\abs z\).
+
+For two consecutive surviving labels \(i,j\), the boundary in
+\(z\) is the unique root of \(f_i(t,z)-f_j(t,z)=0\) with
+positive derivative in \(z\). In fact the difference is negative
+immediately to its left and positive immediately to its right.
+After multiplication by \((t-a_i)(t-a_j)\) its discriminant is
+\[
+ 4(t-a_i)(t-a_j)
+ \bigl((b_i-b_j)^2+(a_i-a_j)(c_i-c_j)\bigr)>0.
+\]
+The last factor is positive because the original parabolas take
+both relative orders. Thus the specified root is a continuous
+function of \(t>a_*\). Write it as \(s_{ij}(t)\).
+
+A finite winning interval of an arc \(j\) with neighbors \(i,k\)
+disappears when \(s_{ij}(t)=s_{jk}(t)\).
+To justify the event rule, observe that nonemptiness of the
+strict interval persists under a sufficiently small variation
+of \(t\) by strictness at one point. It is monotone in the
+direction of increasing \(t\) by \eqref{eq:contact} with the
+fixed competitors. Until the next disappearance the order and
+adjacencies are fixed, and the boundary functions are continuous.
+
+At a disappearance in the descending sweep the limiting length
+of a disappearing interval must be zero. Otherwise choose a
+point strictly inside the limiting interval avoiding the finitely
+many pairwise ties at that time. By continuity it is still a
+strict winner for the same label. Its minimizing \(x\) is in
+the closure of the original arc and, by strictness, in its
+interior. Conversely, zero limiting width precludes a strict
+winner in that arc at the event, since strictness would persist
+on a neighborhood. Thus the next change is the largest subsequent
+equality of consecutive boundaries. Simultaneous zero-width
+intervals can be deleted together. Intervals of positive limiting
+length remain and their new neighboring boundaries are the
+corresponding pairwise roots. There is no reappearance by the
+nesting in \eqref{eq:contact}.
+
+We describe how to find event times with bounded arithmetic
+predicates. A triple equality with common value \(v\) satisfies
+\[
+ (t-a_i)(c_i-v)=(z-b_i)^2
+\]
+and the analogous equations for \(j,k\). Subtracting pairs
+cancels the quadratic terms and gives two linear equations in
+\(t,v,z\), each of the form
+\[
+ (c_i-c_j)t+(a_i-a_j)v+2(b_i-b_j)z
+      =a_i c_i-a_j c_j+b_i^2-b_j^2 .
+\]
+For three distinct labels with independent equations, intersect
+the resulting line with one quadratic equation. There are at
+most two parameter candidates. To see that the quadratic cannot
+vanish identically on the line, a line with constant \(t>a_*\)
+would have to give infinitely many equalities of a pair at that
+\(t\). If \(t\) varies, the common \(z\) would be affine in \(t\).
+The preceding discriminant, a positive constant times
+\((t-a_i)(t-a_j)\) with distinct roots, is not the square of a
+linear polynomial, ruling out such a root of the pairwise
+equation. Lines outside the domain can be ignored.
+
+If the linear equations have dependent coefficient rows, the
+three triples \((a_i,b_i,c_i)\) are collinear. Regarding \(b,c\)
+as affine functions of \(a\) on that line, the quadratic
+coefficient of \(ac+b^2\) is nonzero, by the positive
+discriminant factor above. Its three values cannot be affine
+in \(a\), so the equations are inconsistent. If \(i=k\), the
+two boundaries correspond to opposite crossings of a pair and
+never coincide in the domain.
+
+Sweep downwards, initializing \(t_{\rm cur}\) at \(+\infty\)
+by a flag. For each adjacent triple retain only candidate
+solutions with \(a_*<t\le t_{\rm cur}\) and with both
+\(f_i-f_j\) and \(f_j-f_k\) having positive \(z\)-derivative
+at the common point. If two candidates qualify, use the larger
+\(t\). This determines the next possible disappearance for
+that triple.
+
+The event solutions can be stored by the linear or quadratic
+equation on the intersection line and the choice of root.
+Their coordinates have expressions \(c+d\sqrt e\) with a
+common radicand \(e\ge0\) for each solution, since the line
+coordinates are affine in its parameter. Arithmetic within
+one solution reduces to the same form by squaring the radical.
+The sign and ordering tests used in the envelope merge therefore
+also suffice for event filtering and comparison. All solutions
+are formed anew from a constant number of original labels.
+Event times are used for ordering and filtering, with no growing
+tower of radicals.
+
+Maintain a max-heap keyed by event time and a separate current
+doubly linked list of arc occurrences in their original order.
+An event records the three occurrences defining it. Discard
+entries whose occurrences are no longer live and consecutive.
+At the largest valid event time set \(t_{\rm cur}\) to that
+time, and mark all middle arcs of valid triples at that time
+before deleting any of them. Delete the marked arcs together
+and update the triples affected by the deletions, allowing
+equality at the current time. Finish all deletions at this time
+before recording its version. The limiting-width argument above
+identifies the surviving arcs, including at simultaneous events.
+Each deletion changes only a constant number of adjacencies
+and candidate triples. Since each arc is deleted at most once,
+there are \(O(u)\) heap entries and list updates in total, each
+heap operation costing \(O(\log(2u))\).
+
+To support later arbitrary-order queries, keep the initial arc
+order as the leaves of a balanced binary tree. Give each arc
+occurrence its permanent initial rank. Store the extreme live
+leaves and their ranks in every subtree. At an internal node
+the comparison boundary is specified by the last leaf of its
+left subtree and the first leaf of its right subtree.
+To delete a live occurrence, descend from the current root by
+comparing its rank with the largest rank of the left subtree.
+Copy the search path, contracting the deleted leaf's parent
+with its sibling and updating the extreme-leaf records on the
+copied path. No parent pointers in shared nodes are needed.
+The height never increases. Keep a root for every completed
+event version, using \(O(u\log(2u))\) total time and words.
+
+Given \(t\), binary search the ordered event times, taking the
+post-deletion version at equality. To compare \(z\) with the
+boundary \(s_{ij}(t)\) at an internal node, evaluate
+\[
+ H(z)=(t-a_i)(t-a_j)\bigl(f_i(t,z)-f_j(t,z)\bigr).
+\]
+Its leading coefficient is \(A=a_j-a_i\ne0\), and its two
+roots are distinct. The desired root has positive derivative.
+If \(H'(z)>0\), the sign of \(H(z)\) is the sign of
+\(z-s_{ij}(t)\). If \(H'(z)\le0\), the query lies strictly to
+the left of the desired root for \(A>0\), and strictly to its
+right for \(A<0\). These rules follow by separating the two
+monotone branches of the quadratic at its vertex. They use only
+real arithmetic and comparisons. Descend to the left or right
+according to this comparison. At equality either incident label
+gives the minimum, including a simultaneous tie. Finally evaluate
+\eqref{eq:scalarfamily} with the original real data. The binary
+search and tree descent take \(O(\log(2u))\) time.
+\end{proof}
+
+\begin{proposition}[Scalar minimization within a unit]\label{prop:scalar}
+For \(d=p=1\) with positive effective masses, a processing unit
+with padded atom count \(B\) can be handled with exact costs on
+the retained starts in \(O(B\log^2(2B))\) total time.
+\end{proposition}
+
+\begin{proof}
+Insert each retained start \(i\) with triple
+\[
+ (a_i,b_i,c_i)=(W_i,S_i,A_i-Q_i).
+\]
+At an arriving row the desired minimum is
+\[
+ Q_t+1+\min_i\left\{c_i-\frac{(S_t-b_i)^2}{W_t-a_i}\right\}.
+\]
+The masses \(W_i\) are distinct and the current mass exceeds
+every inserted one.
+
+For a proposed fitted mean \(x\), the transition from \(i\)
+before minimization over \(x\) has value
+\[
+ 1+Q_t+W_tx^2-2S_tx+g_i(x).
+\]
+This expresses the lower-envelope principle used in functional
+pruning for penalized least squares, including FPOP. In
+Lemma~\ref{lem:scalarsearch} the set of triples is static and
+the mass parameter is swept during preprocessing. Subsequent
+queries may supply the mass and weighted sum in arbitrary
+order within the stated domain. The following merging procedure
+uses these static searches as new starts become available.
+
+Use binary merging of static structures, the decomposable-search
+construction of Bentley and Saxe~\cite{BS}.
+Explicitly, maintain at most one group of each power-of-two
+size. On insertion merge equal sizes, rebuilding the structure
+of Lemma~\ref{lem:scalarsearch} until the sizes differ.
+Insert the snapshot starts and then the successive new starts
+as they become available. A site participates in at most one
+rebuild at each size. The total rebuilding cost is at most a
+constant times \(B\sum_{k\le\log_2(2B)}(1+k)\).
+Query every current group and compare the answers, requiring
+\(O(\log^2(2B))\) time at a row. Include the direct basic-interval
+candidate. This proves the assertion with \(U=C\) on all retained
+edges.
+\end{proof}
+
+For this scalar procedure only, zero design rows can be removed
+entirely after their common residual contribution is set aside.
+On a prefix containing a nonzero row, deleting the zero rows of
+any partition and dropping empty segments cannot increase its
+modified cost. Conversely a partition on the nonzero rows lifts
+to one with the same number of segments by making each cut just
+after the corresponding nonzero row. Include leading and trailing
+zero rows in the adjacent segments. Thus the modified optima
+coincide. Before the first nonzero row a nonempty prefix has
+modified optimum one, reported with parent zero. After a
+nonzero row, a zero arrival can
+extend the last reported segment with the same parent. For a
+compressed parent other than zero, use the original index of
+that nonzero observation as the parent. These conventions
+preserve the reported chain and its true cost at every prefix.
+
+\section{Time bounds and initialization}\label{sec:total}
+
+\subsection{Work through the approximate part of the stream}
+
+Consider first \(dp\le2\) using the angle construction. At a node
+of width \(w\), Lemmas~\ref{lem:causal} and~\ref{lem:planes} bound
+all work there by \(O_{d,p}(w\log(2w))\). This includes formation
+of the row functions, all future tests and queries, and the
+routing after subdivision. The cost of exact evaluations in
+\eqref{eq:states} is constant per arrival for fixed dimensions.
+By \eqref{eq:width}, a unit of padded atom count \(B\) uses at most
+\begin{equation}\label{eq:unitlow}
+ O_{d,p}\bigl(BR(1+\logp(B/R))^{k_d}\log(2B)\bigr)
+\end{equation}
+operations. Lemma~\ref{lem:reservations} and
+\(R=\Theta(\sqrt K)\) give the total bound
+\[
+ O_{d,p}\bigl(n\sqrt K\,\log^{k_d+1}(2K)\bigr).
+\]
+The representative maintenance work is absorbed here. This
+gives the logarithmic exponent three in general and two for
+\(d=1,p=2\).
+
+For \(q\ge2\), choose \(1<e<2\) as in Lemma~\ref{lem:high}.
+The total work at a node of width \(w\) is \(O_{d,p,\delta'}(w^e)\),
+since there are at most \(w\) queries. Equation~\eqref{eq:powerwidth}
+bounds a unit by \(O_{d,p,\delta'}(B^e R^{2-e})\).
+Sum using both parts of Lemma~\ref{lem:reservations} to obtain
+\begin{align}
+ \sum_{\text{units}}B^e R^{2-e}
+ &\le R^{2-e}(\max B)^{e-1}\sum B\nonumber\\
+ &=O_e\bigl(nK^{e/2}\log^{e-1}(2K)\bigr).\label{eq:totalsum}
+\end{align}
+For any prescribed \(\delta>0\), take \(\delta'>0\) sufficiently
+small and absorb the logarithm to get
+\(O_{d,p,\delta}(nK^{q/(q+1)+\delta})\).
+The power summation over widths is necessary here. Bounding every
+node by the largest width in its unit would lose the exponent.
+
+For \(d=p=1\), Proposition~\ref{prop:scalar} gives
+\[
+ O\left(\sum_{\text{units}}B\log^2(2B)\right)
+       =O(n\log^2(2K)).
+\]
+This count uses the compressed nonzero sequence and also allows
+\(O(n)\) work on the original zero rows.
+
+\subsection{Unknown length and inherited exact states}
+
+We now ensure the quadratic alternative in
+Theorem~\ref{thm:stream} without knowing \(n\) and without spending
+a preprocessing time depending only on a possibly very small
+\(\epsilon\).
+
+For the angle algorithm, compute the normalized version of
+\eqref{eq:dp} by direct scans while \(\epsilon t^2\le1\).
+At the first violation \(t_0\) determine \(K,R\) by doubling.
+For \(dp\le2\), choose the switching time
+\begin{equation}\label{eq:switch}
+ T=R(1+\log_2K)^{k_d+1}.
+\end{equation}
+The integer \(\log_2 K\) is available from the doubling count.
+For \(q\ge2\), choose a fixed rational
+\[
+ \frac{q}{q+1}<\rho<
+ \min\left\{1,\frac{q}{q+1}+\delta\right\}
+\]
+and take \(T\) to be the smallest power of two at least \(K^\rho\).
+Fixed integer power comparisons suffice. In this case choose the
+slack in \eqref{eq:totalsum} small enough that the approximate
+work bound is \(O(nK^\rho)\).
+
+In both cases the parameters are determined before the switch.
+Indeed \(\epsilon(t_0-1)^2\le1\) and \(\epsilon\le1\) give
+\[
+ t_0\le1+\epsilon^{-1/2}\le2\epsilon^{-1/2},
+ \qquad R\ge\sqrt K\ge4\epsilon^{-1/2}.
+\]
+For \(dp\le2\), \eqref{eq:switch} gives \(T\ge R>t_0\).
+For \(q\ge2\) we have \(\rho>q/(q+1)\ge2/3\), so
+\(T\ge K^\rho>\sqrt K>t_0\). The \(O(\log(2K))\)
+initialization work at the first violation is \(O(t_0^2)\)
+there, since \(K<32/\epsilon\) and \(1/\epsilon<t_0^2\).
+
+Through time \(T\), continue to output the exact optimum and its
+parent, setting \(A_i=P_i=F_i\) in the normalized problem.
+Keep every old parent and both old state arrays unchanged.
+
+If row \(T+1\) arrives, reconstruct the basic intervals through
+\(T\) in order. For each row \(i+1\le T\), classify the row
+and process boundary \(i\) with its exact value \(A_i\), resetting
+the lists at each phase opening. In particular the boundary
+preceding the first row of a phase is processed with basic
+interval one. Classify row \(T+1\) before the first snapshot.
+If it opens a new phase, its opening boundary is \(p_0=T\)
+and the old lists are discarded. Otherwise the current phase
+has processed exactly \(p_0,\ldots,T-1\), with the retained
+bundles grouped as in Section~\ref{sec:compression}. In either
+case take the snapshot before inserting \(T\), and retain \(T\)
+individually in the unit.
+
+If a basic interval beginning at \(u+1\le T\) extends past \(T\),
+then
+\[
+ A_T=F_T\le F_u+1+C(u,T]\le A_u+2.
+\]
+At every later row \(t\) of that interval the direct candidate
+\(A_u+1+C(u,t]\le A_u+2\) is included, even if \(u\) is absent
+from the snapshot. Induction in the maximum update
+\eqref{eq:states} preserves \eqref{eq:span} across the switch.
+The forward-replacement proof and
+Proposition~\ref{prop:invariant} therefore apply with the
+history already reported.
+
+For the first reservation after this switch, let \(m_0\) be the
+number of previously read rows in the active phase, after the
+new row has been classified. Reserve
+\(\min\{B_0,m_0+1\}\) rows, then double up to the cap as before.
+The first representative count is at most
+\(\min\{m_0,O(B_0)\}\). In the doubling part the sum of the
+reservations and the past counts is bounded by a constant times
+\(m_0\) plus the number of subsequently read rows in that phase
+and one. Once at the cap, the preceding full reservations pay
+for the later units as in Lemma~\ref{lem:reservations}.
+The initial extra cost is thus charged to the prefix already
+read. All later phases use the original schedule.
+
+If \(n\le T\), the total time is \(O(n^2)\). If \(n>T\),
+the exact startup and list reconstruction cost
+\(O(T^2+T\log(2K))=O(nT)\), and all approximate processing is
+\(O(nT)\). Equations~\eqref{eq:parameters} and~\eqref{eq:switch}
+give the minimum of the two stated bounds, up to fixed factors.
+For the rational choice of \(\rho\), using the smaller exponent
+also gives the advertised bound for any larger \(\delta\).
+
+For the scalar improvement, first use the exact scalar search
+with all earlier starts, inserting each one by binary merging
+with \(A_i=P_i=F_i\). For an initial sequence of \(t\) positive
+effective masses the cost of this exact program is
+\(O(t\log^2(2t))\), by the same argument as
+Proposition~\ref{prop:scalar}. Let \(t_0\) be the first compressed
+time with \(\epsilon t_0>1\), if it occurs. Complete the exact
+search through \(t_0\), including its report. Since
+\(2\le t_0\le1+1/\epsilon\) and \(1/\epsilon<t_0\), determining
+\(K\) at that time costs \(O(\log(2t_0))\). Switch on compressed
+arrival \(t_0+1\), if present, using the inherited exact states
+and the reservation rule above with \(T=t_0\).
+
+If no violation occurs, the number of positive-mass arrivals
+is at most \(\min\{n,1/\epsilon\}\). Otherwise the exact initial
+work is \(O(t_0\log^2(2t_0))\), reconstruction costs
+\(O(t_0\log(2K))\), and the subsequent unit bound is
+\(O(n\log^2(2K))\). In this case \(n\ge t_0>1/\epsilon\)
+and \(K<32/\epsilon\). Thus in either case the total bound is
+\(O(n\log^2(2+\min\{n,1/\epsilon\}))\), including linear work
+for zero arrivals using the lifting convention in
+Section~\ref{sec:scalar}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:stream}]
+In the angle construction, each time's representatives and
+retained starts are supplied by Section~\ref{sec:compression}.
+Lemma~\ref{lem:causal} partitions them into the sets on which
+\eqref{eq:affine} or a direct evaluation is used.
+Lemmas~\ref{lem:planes} and~\ref{lem:high} supply exact minima
+of the resulting affine expressions and witnesses. The scalar
+alternative uses Proposition~\ref{prop:scalar}. All these
+procedures satisfy \eqref{eq:edgeupper}. The additional direct
+candidate is always included. Proposition~\ref{prop:invariant}
+and the inherited-state initialization prove the normalized
+cost guarantees and parent consistency.
+
+Restoring the scale and adding the stored zero-row contribution
+gives the original costs. Indeed the increment of the restored
+state from a parent \(j\) to \(t\) is
+\[
+ \lambda(1+C(j,t])+Z_t^0-Z_j^0
+       =\lambda+\cost(j,t].
+\]
+The normalized approximation ratio is preserved by this
+restoration. Every parent index is strictly smaller than its
+child index, so a final partition is recovered in at most \(n\)
+steps. The time bounds follow from the unit counts and startup
+analysis above. All data used for the report at time \(t\) are
+available at that time.
+\end{proof}
+
+\subsection{What is stored across arrivals}
+
+The algorithm can retain the prefix statistics, all reported
+parents and costs, and \(A_i\) for past indices. The representative
+lists use only current information at each scale. A snapshot remains
+fixed until the end of its unit. Local search structures need not
+survive a unit boundary. The constructions above have storage
+bounded by their construction time in words, in addition to the
+linear prefix records. In particular the total time bounds also
+give upper bounds on storage when the direct quadratic option is
+replaced, during its use, by the usual linear-storage scans.
+
+A single arrival may trigger a large construction, a forced
+boundary, or a new unit. The estimates do not imply the same
+bound for worst-case latency at each arrival.
+
+\section{Scope and consequences}\label{sec:scope}
+
+\subsection{Penalties and output conventions}
+
+The guarantee in \eqref{eq:streamguar} is for a penalty per
+nonempty segment. Sometimes the penalty is charged only for
+cuts. For a nonempty partition the two objectives differ by
+exactly \(\lambda\). For exact minimization this changes none
+of the minimizers. A relative approximation requires some care.
+
+For a per-cut objective one can run the per-segment algorithm
+with accuracy \(\epsilon/2\) and also evaluate the uncut interval
+exactly at every prefix. Compare the uncut answer with the true
+per-cut cost of the internal partition. If an uncut solution is
+optimal, this gives an optimum. Otherwise the per-cut optimum
+\(G_t\) satisfies \(G_t\ge\lambda\), and the per-cut cost of the
+internal solution is bounded by
+\[
+ (1+\epsilon/2)(G_t+\lambda)-\lambda
+ \le(1+\epsilon)G_t.
+\]
+This reporting convention can keep an uncut-solution flag and
+the internal parent chain separately. The internal recurrence
+must continue with its own states and parents. Replacing previous
+internal parents by the individually preferred display choices
+could invalidate the cost recursion. The single-chain contract
+of Theorem~\ref{thm:stream} is stated for the per-segment objective.
+
+Theorem~\ref{thm:fixed} gives another distinction. The represented
+entry on a good rectangle has the form \(u_a+v_b\), so its row
+minimum can be computed once per rectangle even when the row
+weights come from a dynamic program. For the corrected estimate,
+the additional inner product in \eqref{eq:correct} requires
+coefficient information. The example in the introduction shows
+why the three separate scalar costs alone cannot supply it.
+Conversely the representatives in the causal algorithm are
+chosen to compare possible predecessors and need not support
+later reading of arbitrary omitted interval costs.
+
+\subsection{Dependence on the design}
+
+The proof of Theorem~\ref{thm:angle} uses no regularity of the
+sequence of rows. Neither a bound on weight ratios nor a lower
+bound on the rank of any middle block occurs in the pair count.
+The determinant test retains this property in the arithmetic
+implementation. In particular, if a middle block has no rows,
+the angle calculation is performed at positive \(\tau\) and
+the test in \eqref{eq:dettest} still applies. If a whole extension
+has zero Gram, its interaction is zero, with any response energy
+on these rows accounted for in the actual costs.
+
+The order and the permitted cuts remain important. Observations
+sharing an abscissa can be separate rows when cuts between them
+are allowed. For aggregation, suppose that all observations at
+each common abscissa form a consecutive block \(E\) and have a
+common design row. If cuts within each such block are forbidden,
+replace it by its weighted mean response \(\bar Y_E\) with
+weight \(w_E=\sum_{t\in E}w_t\). For any common prediction \(v\),
+\[
+ \sum_{t\in E}w_t\norm{Y_t-v}_2^2
+ =\sum_{t\in E}w_t\norm{Y_t-\bar Y_E}_2^2
+   +w_E\norm{\bar Y_E-v}_2^2.
+\]
+The first term is a common nonnegative summand to be retained
+in the reported cost.
+
+The same reduction applies to the penalized optimum if the
+constraint is equality of fitted values within each such block.
+Given a feasible fit, assign each entire block to the segment
+containing its first row, keeping the coefficient matrices.
+The assigned segment numbers are nondecreasing in block order.
+Every prediction is unchanged by the common design row and
+the equality constraint. Dropping empty segments cannot increase
+the penalty. Conversely a fit with cuts only between blocks
+satisfies the equality constraint.
+
+Consecutiveness is essential. With unit weights, a constant
+model, abscissae and responses both equal to \((0,1,0)\), and
+\(\lambda=1/10\), the three singleton segments attain \(3/10\)
+and satisfy equality of the two fitted values at abscissa zero.
+Any partition with fewer segments has a segment of residual
+at least \(1/2\). Combining the two nonconsecutive observations
+at zero would allow two segments of total cost \(2/10\).
+A causal application of the consecutive-block reduction requires
+knowing when a block is complete. Its reports at completed
+blocks do not by themselves supply reports at every original
+row arrival.
+
+The interval model also permits a fixed block of rows to be
+treated as one atom for the angle estimate. In the causal
+compression proof, the singleton-zero property is required on
+the observations used to define basic intervals. Grouping the
+old observations between representatives takes place only after
+that proof has selected the starts. It does not impose
+interpolation of an arbitrary grouped atom.
+
+\subsection{Limitations}
+
+For fixed accuracy, the causal arithmetic bounds are linear in
+the number of observations. In the angle construction the
+dependence on \(\epsilon\) comes from using the coefficient
+correction at threshold of order \(\sqrt\epsilon\), the bounded
+total length of the compressed units, and the static affine
+search tradeoff. The separate scalar bound uses exact local
+searches on the retained starts.
+The estimates alone give no comparison of elapsed time with
+pruning algorithms on particular data distributions.
+
+The local one-sided lower bound \(\low\le\cost\) does not
+guarantee a small number of ambiguous candidates for an exact
+search. Even in the unit-weight constant model with
+\(Y_t=(-1)^t\) and \(\lambda=1\), the cost on an interval of
+length \(l\) is \(l-{\bf1}_{\{l\ {\rm odd}\}}/l\).
+The optimum prefix value is \(t\), attained by singletons.
+Every candidate of length \(l\) has excess at most one over the
+optimum. At any fixed relative tolerance a quadratic number of
+long intervals consequently have excess smaller than that
+tolerance times their residual. This observation concerns a
+possible counting argument for exact search. It gives no lower
+bound on all exact segmentation algorithms.
+
+For the predetermined scheme the lower bound in
+Proposition~\ref{prop:querylower} leaves logarithmic factors
+between the two estimates, even for one column. No optimality
+claim for the upper bounds is made. The guarantees for arbitrary
+\(p\) in the measurement model depend on the oracle returning
+the summed residual as a single number. In the raw-input model
+the routines for interval statistics and affine search have
+dimension-dependent costs.
+
+Finally, the exact arithmetic model is essential to the statements
+as proved. Weighted prefix differences can be ill-conditioned.
+Rank tests, comparisons of nearly equal costs, and the symbolic
+sign tests in the geometric constructions need not be reliable
+under ordinary floating-point rounding. The proofs provide no
+precision bound for implementing them with finite mantissas.
+
+\section*{Related manuscripts}
+The accompanying exact-regression paper uses geometric comparisons with the full observations. Its conditional exponents are separate from our query and causal guarantees. See Yuki Fujita, \emph{Exact Subquadratic Algorithms for Penalized Univariate Piecewise Polynomial Regression} (preprint draft, 2026).
+
+The general quadratic method covers the online least-squares setting and reduces the logarithmic factor in the scalar two-column comparison. Its input includes the quadratic coefficients. It does not supply our guarantee from predetermined scalar queries. See Yuki Fujita, \emph{Causal Approximation for Convex Quadratic Interval Losses} (preprint draft, 2026).
+
+The offline method also analyzes the interaction of two extensions. It combines a determinant estimate with static search and has access to the complete sequence. See Yuki Fujita, \emph{Offline Approximation for Penalized Piecewise Regression via Exact Geometric Search} (preprint draft, 2026).
+
+\section*{Research disclosure}
+The author directed the research and selected its scope. AI agents
+developed the arguments, surveyed earlier work, prepared the computational
+checks and wrote the manuscript. Separate AI runs critically examined
+drafts. No independent human proof audit or external peer review is
+claimed. Priority remains unconfirmed. Finite checks cannot certify
+the general proofs. 
+
+\begin{thebibliography}{99}
+
+\bibitem{Aurenhammer}
+F.~Aurenhammer.
+Power diagrams: Properties, algorithms and applications.
+\emph{SIAM Journal on Computing} \textbf{16} (1987), 78--96.
+\href{https://www.cs.jhu.edu/~misha/Spring20/Aurenhammer87.pdf}
+{Article text}.
+
+\bibitem{BS}
+J.~L. Bentley and J.~B. Saxe.
+Decomposable searching problems I. Static-to-dynamic transformation.
+\emph{Journal of Algorithms} \textbf{1} (1980), 301--358.
+\href{https://paperman.name/biblio/Bentley80.pdf}{Article text}.
+
+\bibitem{CP}
+X.~Chen and E.~Price.
+Active regression via linear-sample sparsification.
+\emph{Proceedings of Machine Learning Research} \textbf{99} (2019).
+\href{https://proceedings.mlr.press/v99/chen19a/chen19a.pdf}
+{Conference paper}.
+
+\bibitem{CMP}
+M.~B. Cohen, C.~Musco, and J.~Pachocki.
+Online row sampling.
+\href{https://arxiv.org/abs/1604.05448}{arXiv:1604.05448} (2016).
+
+\bibitem{KA}
+A.~V. Knyazev and M.~E. Argentati.
+Majorization for changes in angles between subspaces, Ritz values,
+and graph Laplacian spectra.
+\href{https://arxiv.org/abs/math/0508591}{arXiv:math/0508591} (2005).
+
+\bibitem{LSX}
+D.~Lokshtanov, S.~Suri, and J.~Xue.
+Efficient algorithms for least square piecewise polynomial regression.
+In \emph{29th Annual European Symposium on Algorithms (ESA 2021)},
+LIPIcs \textbf{204} (2021), article 63.
+\href{https://doi.org/10.4230/LIPIcs.ESA.2021.63}
+{doi:10.4230/LIPIcs.ESA.2021.63}.
+
+\bibitem{MS}
+J.~Matou\v{s}ek and O.~Schwarzkopf.
+On ray shooting in convex polytopes.
+\emph{Discrete \& Computational Geometry} \textbf{10} (1993).
+\href{https://doi.org/10.1007/BF02573975}
+{doi:10.1007/BF02573975}.
+
+\bibitem{Miller}
+G.~L. Miller, R.~Peng, R.~Schwartz, and C.~E. Tsourakakis.
+Approximate dynamic programming using halfspace queries and
+multiscale Monge decomposition.
+\href{https://arxiv.org/abs/1003.4942}{arXiv:1003.4942} (2010).
+
+\bibitem{Rosman}
+G.~Rosman, M.~Volkov, D.~Feldman, J.~W. Fisher III, and D.~Rus.
+Coresets for \(k\)-segmentation of streaming data.
+\href{https://people.csail.mit.edu/mikhail/publications/5581-coresets-for-k-segmentation-of-streaming-data.pdf}
+{Conference paper}.
+
+\bibitem{ST}
+N.~Sarnak and R.~E. Tarjan.
+Planar point location using persistent search trees.
+\emph{Communications of the ACM} (1986).
+\href{https://www.cs.princeton.edu/techreports/1985/005.pdf}
+{Princeton technical report, 1985}.
+
+\bibitem{SS}
+M.~Sharir and H.~Shaul.
+Semi-algebraic range reporting and emptiness searching with
+applications.
+\href{https://arxiv.org/abs/0908.4061}{arXiv:0908.4061} (2009).
+
+\bibitem{Tatti}
+N.~Tatti.
+Strongly polynomial efficient approximation scheme for segmentation.
+\href{https://arxiv.org/abs/1805.11170}{arXiv:1805.11170} (2018).
+
+\bibitem{VSS}
+E.~Vecharynski, Y.~Saad, and M.~Sosonkina.
+Graph partitioning with matrix coefficients for symmetric positive
+definite linear systems.
+\href{https://www-users.cse.umn.edu/~saad/PDF/umsi-2011-143.pdf}
+{University of Minnesota report UMSI-2011-143}.
+
+\end{thebibliography}
+
+\end{document}

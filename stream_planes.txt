@@ -1,0 +1,1 @@
+planes {'bands': 801, 'built': 95, 'cross': 1456, 'empty': 383, 'pointer': 1433, 'queries': 2850, 'ties': 325, 'vertices_classified': 4032}

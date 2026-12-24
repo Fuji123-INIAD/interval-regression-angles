@@ -1,0 +1,17 @@
+exception H [[16, -4, 1], [-4, 16, -4], [1, -4, 16]] inverse corner 0
+PASS
+Hermite 134
+PSD tests 108
+all costs checked 6432
+available 6432
+band intervals 1085
+changed cost optima 32
+inverse identities 375
+nonsingle rectangles 431
+observed 4814
+prefix optima 660
+rectangle optima 576
+stream rebuilds 160
+strict errors 3545
+PASS rotation and decoding {'rotation measurements': 44366, 'rotation four minors': 90, 'row decoded 2': 22, 'row decoded 3': 6}
+PASS singular cross {'singular L': 3743, 'singular good': 1817, 'singular strict': 143}

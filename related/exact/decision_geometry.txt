@@ -1,0 +1,3 @@
+Schur d=0 legal, d=0 illegal, d<0, d>0 [605, 603, 1474, 3318]
+square identity 1400 606
+merge by complement 64516 16/5

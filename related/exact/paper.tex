@@ -1,0 +1,3015 @@
+\documentclass[11pt]{article}
+
+
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\allowdisplaybreaks
+\emergencystretch=2em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\calX}{\mathcal X}
+\newcommand{\calZ}{\mathcal Z}
+\newcommand{\calC}{\mathcal C}
+\newcommand{\calF}{\mathcal F}
+\newcommand{\calP}{\mathcal P}
+\newcommand{\calV}{\mathcal V}
+\newcommand{\trans}{\mathsf T}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\angles}[1]{\left\langle #1\right\rangle}
+\newcommand{\set}[1]{\left\{#1\right\}}
+\newcommand{\cl}{\operatorname{cl}}
+
+\title{Exact Subquadratic Algorithms for Penalized\\
+Univariate Piecewise Polynomial Regression}
+\hypersetup{pdfauthor={Yuki Fujita},pdftitle={Exact Subquadratic Algorithms for Penalized Univariate Piecewise Polynomial Regression},pdfsubject={Research preprint}}
+\author{Yuki Fujita\\[2pt]\small Independent Researcher\\
+\small\href{https://orcid.org/0009-0006-0581-6828}{ORCID 0009-0006-0581-6828}}
+\date{\small Companion manuscript \(\cdot\) December 2026 \(\cdot\) \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}}
+
+\begin{document}
+\renewcommand{\labelitemi}{\(\bullet\)}
+\maketitle
+
+\begin{abstract}
+We study least-squares regression by independent polynomials on a
+partition of an ordered data set, with a fixed positive charge per
+piece. For every fixed degree we give an elementary deterministic
+subquadratic algorithm in the unit-cost exact real-arithmetic model
+for the univariate problem posed by Lokshtanov, Suri, and Xue
+at ESA~2021. We also give sharper bounds conditional on explicitly
+stated geometric decomposition hypotheses. For $n$ sorted
+observations at $N$ distinct abscissae, the conditional affine
+bounds are $O_\delta(n+N^{5/3+\delta})$ with arbitrary positive
+weights and $O_\delta(n+N^{3/2+\delta})$ with equal aggregate
+weights and equally spaced distinct abscissae, for every fixed
+$\delta>0$. The main geometric reduction
+expresses a five-variable comparison of matrix quadratic forms through
+three-variable families of radial thresholds. A separate partition
+argument gives degree-dependent exponents for higher-degree
+polynomials. All the deterministic algorithms use linear working
+space, compute exact prefix optima, and recover an optimal partition.
+\end{abstract}
+
+\section{Introduction}
+
+A piecewise polynomial fit can accommodate an abrupt change of level,
+slope, or curvature by starting a new polynomial. A fixed charge for
+each piece makes the number of changes part of the optimization
+problem. Even when fitting any one interval takes constant time, the
+usual dynamic program compares a quadratic number of possible last
+pieces.
+
+The question is whether one can make these comparisons collectively.
+The answer depends on the information retained about the observations.
+For least squares, a fixed number of prefix moments determines each
+interval cost. These moments also give a fixed-dimensional description
+of the comparison between two proposed last pieces. We use both
+properties.
+
+Lokshtanov, Suri, and Xue~\cite[Section~5, p.~63:14]{LSX} ask whether
+the exact univariate problem admits a subquadratic algorithm or
+instead has a nearly quadratic lower bound. Their formulation allows
+a different polynomial on each of a collection of disjoint intervals.
+The degree is fixed, the loss is the sum of squared residuals, and the
+penalty is proportional to the number of intervals. We address
+the exact univariate question in the unit-cost real-arithmetic
+model specified below. We allow arbitrary positive observation
+weights and specify the treatment of repeated abscissae explicitly.
+
+The distinction between the existence of a subquadratic algorithm
+and the size of the exponent is useful here. A direct arrangement
+of lifted comparisons suffices for the first issue. For the smaller
+exponents below we use additional geometric properties of the
+comparisons.
+
+\subsection{Problem and computational model}
+
+There are $n$ observations with real abscissae, real responses, and
+strictly positive real weights. The input is sorted by nondecreasing
+abscissa. We write $N$ for the number of distinct abscissae. At any
+one abscissa the fitted function has a single value. In particular,
+observations at that abscissa cannot be separated by a cut.
+
+Fix an integer $g\geq0$. The penalty $\lambda>0$ is supplied as
+a real input word. A feasible
+solution partitions the distinct abscissae into nonempty consecutive
+blocks and assigns to each block a polynomial of degree at most $g$.
+Its objective is
+\begin{equation}
+ \sum_{\text{observations }t}
+      w_t\bigl(y_t-P_{B(t)}(x_t)\bigr)^2
+       +\lambda\,\abs{\calP},
+ \label{eq:objective}
+\end{equation}
+where $\calP$ is the partition and $B(t)$ is the block containing
+$x_t$. There is no continuity constraint at a cut. The case $g=1$
+includes an intercept.
+
+The input is available in full. The output consists of the optimal
+value for every prefix ending at a distinct abscissa, one optimal last
+cut for each such prefix, and one optimal fit on the full input.
+The empty prefix has value zero. The time to print a separate full
+partition for every prefix is outside this output specification.
+
+A real word holds one real number. Addition, subtraction,
+multiplication, division by a nonzero number, and order comparisons
+are exact and have unit cost. We allow ordinary array addressing,
+integer counters, and index operations. Fixed rational constants can
+be used. We do not assume a unit-cost operation for extracting an
+algebraic root, evaluating an arbitrary semialgebraic function, or
+taking the floor of an arbitrary real number. Integer rounding of the
+fixed rational powers used in size parameters can be implemented by
+integer comparisons and binary search.
+
+All asymptotic bounds below are for fixed $g$. An exponent loss
+$\delta>0$ is also fixed independently of the input. Constants may
+depend on these parameters. The case $n=0$ is immediate. For
+unsorted input one may add $O(n\log(2+n))$ time for sorting.
+
+\subsection{Results and theorem map}
+
+The following theorem has no geometric decomposition hypothesis.
+
+\begin{theorem}[Elementary subquadratic bound]
+\label{thm:elementary}
+For every fixed $g\geq 0$ there is a constant $c_g>0$ such that
+\eqref{eq:objective} can be solved deterministically in
+\[
+ O_g\bigl(n+N^{2-c_g}\bigr)
+ \quad\text{time and}\quad O_g(n+N)\quad\text{words}.
+\]
+The algorithm uses only the arithmetic and comparison operations
+specified above.
+\end{theorem}
+
+The two sharper results below have separate external dependencies.
+Their hypotheses are stated as geometric existence assertions. The
+proofs do not require the randomized construction algorithms that
+accompany some of those assertions in the literature.
+
+\begin{theorem}[Bounds from polynomial partitions]
+\label{thm:general}
+Assume the point and range partition interfaces in
+Hypotheses~\ref{hyp:point} and~\ref{hyp:range} in the dimensions
+specified in Section~\ref{sec:general}. For every fixed $g\geq0$ and
+$\delta>0$, there is a deterministic algorithm using $O_{g,\delta}(n+N)$
+words and time
+\[
+ O_{g,\delta}\left(n+N^{\,2-2/(3g+4)+\delta}\right).
+\]
+If the distinct abscissae are equally spaced and their aggregate
+weights are equal, the time bound becomes
+\[
+ O_{g,\delta}\left(n+N^{\,2-2/(g+4)+\delta}\right).
+\]
+\end{theorem}
+
+\begin{theorem}[Affine regression]
+\label{thm:affine}
+Assume the three-variable decomposition interface in
+Hypothesis~\ref{hyp:three}. For $g=1$ and every fixed $\delta>0$,
+there is a deterministic algorithm using $O_\delta(n+N)$ words and
+time
+\[
+ \begin{cases}
+ O_\delta(n+N^{5/3+\delta}),
+       &\text{arbitrary positive weights and distinct abscissae},\\[2mm]
+ O_\delta(n+N^{3/2+\delta}),
+       &\text{equal aggregate weights and equally spaced abscissae}.
+ \end{cases}
+\]
+The first bound permits arbitrary spacings in the sorted input.
+\end{theorem}
+
+In the first line of Theorem~\ref{thm:affine}, distinctness refers
+to the data after aggregation. The theorem applies to the original
+input with repeated abscissae under the single-value convention above.
+
+Table~\ref{tab:map} summarizes the proofs. In the table, $e$ denotes
+the exponent in a time bound $O(n+N^{e+\delta})$, except in the
+elementary row where no exponent loss is needed. The formula for
+general degree is also applicable at $g=1$ and gives the intermediate
+exponents $12/7$ and $8/5$.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Setting & Exponent or bound & Main proof ingredients\\
+\midrule
+Every fixed degree & $2-c_g$ & Sections~\ref{sec:dp}--\ref{sec:elementary}\\
+General polynomial & $2-2/(3g+4)$ & Sections~\ref{sec:symbolic}, \ref{sec:general}\\
+Polynomial on a uniform grid & $2-2/(g+4)$ & Same partitions, fewer moments\\
+Weighted affine & $5/3$ & Sections~\ref{sec:search}--\ref{sec:matrix}\\
+Affine on a uniform grid & $3/2$ & Sections~\ref{sec:search}--\ref{sec:three}\\
+\bottomrule
+\end{tabular}
+\caption{Proof map. Both uniform-grid bounds require equal aggregate
+weights. The last four rows are subject to the hypotheses of their
+respective theorems.}
+\label{tab:map}
+\end{table}
+
+Theorem~\ref{thm:elementary} gives the subquadratic arithmetic
+bound for the ESA question independently of the geometric
+hypotheses. Additional results are a search theorem for two
+families of labeled covers
+(Theorem~\ref{thm:search}) and a conditional construction of such
+covers for two-dimensional symmetric matrices
+(Theorem~\ref{thm:matrixcover}).
+
+\subsection{An example}
+
+\begin{example}
+\label{ex:five}
+Take five abscissae $1,\ldots,5$, unit weights, the response vector
+$(0,0,0,1,1)$, and $\lambda=1/10$. Allow an independent affine
+function on each piece.
+
+The first three observations have a zero-residual fit. The last two
+also have a zero-residual fit. Cutting after the third observation
+therefore gives objective $1/5$. The single affine fit has slope
+$3/10$, intercept $-1/2$, and residual sum of squares $3/10$.
+
+More explicitly, the optimal prefix values through the fourth
+observation are
+\[
+ F_0=0,\qquad F_1=F_2=F_3=1/10,\qquad F_4=1/5.
+\]
+The five possible last-cut positions $0,1,2,3,4$ give total
+objectives at the fifth observation of
+\[
+  \frac25,\qquad \frac25,\qquad \frac{11}{30},
+       \qquad \frac15,\qquad \frac3{10},
+\]
+respectively. Thus the best cut is unique even though two other
+candidates tie. A search that inspects representatives of groups of
+cuts must still account for strict improvements inside a group whose
+representative ties another representative.
+\end{example}
+
+\subsection{Relation to earlier work}
+
+Lokshtanov, Suri, and Xue~\cite[Sections~2--3, Theorem~1]{LSX}
+give a $(1+\epsilon)$-approximation for the univariate fixed-degree
+problem in $O((n/\epsilon)\log(1/\epsilon))$ time after sorting,
+with a normalization of the positive penalty in their algorithm.
+On distinct abscissae with unit weights,
+\eqref{eq:objective} has the same objective.
+The parameter $\delta$ in our exponents concerns the running time
+of an exact algorithm. It does not specify an error tolerance.
+
+The reduction from a dynamic program to static computations between
+sets of indices is closely related to the Static-LWS formulation of
+K\"unnemann, Paturi, and Schneider~\cite[Problem~3.4, Lemma~3.5,
+Algorithm~1]{KPS}. Their reduction explains why an algorithm for
+static column minima can accelerate a recurrence with previously
+unknown row offsets. We give the scheduling and space argument for
+the interval lengths needed here.
+
+Miller, Peng, Schwartz, and Tsourakakis~\cite[Section~3.1,
+Theorem~3 and Corollary~1, Section~3.2, Algorithm~2]{Miller}
+study the constant-fit, unit-weight, penalized problem. Their
+threshold formulation already subtracts the prefix sum of squared
+responses and exposes a rational transition cost. They use
+halfspace queries for additive approximation and a multiscale Monge
+construction for multiplicative approximation. Our use of prefix
+subtraction extends to polynomial fits. The search below retains
+the exact denominators.
+
+Wu, Zeng, Ho, and Lin~\cite[Equation~(8), Algorithm~2,
+Theorems~1--2]{Wu} treat independent line segments over the
+observation indices with a prescribed segment count. In their
+accepted manuscript the minimum segment length, denoted there
+by $d$, is configurable and defaults to two. Their stated time
+bound is $O(kn^2)$ for $k$ segments. In \eqref{eq:objective}
+every positive block length is allowed and the number of pieces
+is optimized through the penalty.
+
+The geometric ingredients are discussed at their points of use.
+The vertical ray-shooting theorem of Agarwal, Aronov, Ezra, and
+Zahl~\cite[Theorem~5.3]{AAEZ} gives an alternative reduction in
+a model supporting that structure. The partition results of
+Matou\v{s}ek and Pat\'akov\'a~\cite{MP} and of Agarwal, Aronov,
+Ezra, and Zahl~\cite{AAEZ} motivate the two interfaces for
+Theorem~\ref{thm:general}. Theorem~\ref{thm:affine} uses a
+three-variable decomposition hypothesis discussed in connection
+with Agarwal, Ezra, and Sharir~\cite{AES}. Their earlier work
+on point--line nearest-neighbor searching~\cite{AESpoint}
+is discussed in Section~\ref{sec:scope}.
+Section, theorem, equation, and page references to
+\cite{MP,AAEZ,AESpoint,AES} refer to the arXiv versions
+specified in the bibliography.
+
+\section{Prefix statistics and static column minima}
+\label{sec:dp}
+
+\subsection{Aggregation and interval costs}
+
+For each distinct abscissa $x_r$, let $W_r$ be its total weight and
+$Y_r$ its weighted mean response. Write $E_r$ for the sum of
+weighted squared deviations from that mean among the original
+observations at $x_r$. For any prediction $a$ at this abscissa,
+\[
+ \sum_{t:\,x_t=x_r} w_t(y_t-a)^2
+       =E_r+W_r(Y_r-a)^2.
+\]
+The first term is independent of all fitting decisions. We may work
+with $N$ observations at
+$x_1<\cdots<x_N$ with weights $W_r$ and responses $Y_r$.
+The original prefix optimum ending at $x_j$ is recovered by adding
+$\sum_{r=1}^j E_r$ to the optimum for these aggregated data.
+This preprocessing takes $O(n)$ time.
+
+Put $d=g+1$ and
+\[
+ u_r=(1,x_r,\ldots,x_r^g)^\trans.
+\]
+Define the prefix statistics
+\begin{equation}
+ H_j=\sum_{r=1}^j W_ru_ru_r^\trans,\qquad
+ h_j=\sum_{r=1}^j W_rY_ru_r,\qquad
+ Q_j=\sum_{r=1}^j W_rY_r^2,
+ \label{eq:prefix}
+\end{equation}
+with zero initial values. We denote the residual sum of squares of
+the best polynomial on $(i,j]$ by $C(i,j)$.
+
+\begin{lemma}[Interval formula]
+\label{lem:interval}
+When $0<j-i<d$, one has $C(i,j)=0$. When $j-i\geq d$, the
+matrix $B=H_j-H_i$ is positive definite and, with $c=h_j-h_i$,
+\begin{equation}
+ C(i,j)=Q_j-Q_i-c^\trans B^{-1}c.
+ \label{eq:interval}
+\end{equation}
+All these costs can be evaluated in $O_g(1)$ time from the prefix
+statistics.
+\end{lemma}
+
+\begin{proof}
+Fewer than $d$ distinct abscissae admit interpolation by a polynomial
+of degree at most $g$. If there are at least $d$ abscissae and
+$b\ne0$, then the polynomial with coefficient vector $b$ cannot
+vanish at all of them. Positivity of the weights gives
+\[
+ b^\trans B b=\sum_{i<r\leq j}W_r(b^\trans u_r)^2>0.
+\]
+The objective for a coefficient vector $\beta$ is
+\[
+ Q_j-Q_i-2\beta^\trans c+\beta^\trans B\beta
+ =Q_j-Q_i-c^\trans B^{-1}c
+       +(\beta-B^{-1}c)^\trans B(\beta-B^{-1}c).
+\]
+This proves the formula. All matrix sizes are fixed.
+\end{proof}
+
+Let $F_j$ be the optimal penalized cost of the first $j$ aggregated
+observations. The last block of any feasible partition determines
+the recurrence
+\begin{equation}
+ F_0=0,\qquad
+ F_j=\lambda+\min_{0\leq i<j}\bigl(F_i+C(i,j)\bigr).
+ \label{eq:dp}
+\end{equation}
+Indeed, replacing the part up to $i$ by an optimal partition of
+that prefix cannot increase the objective. Conversely, appending
+an optimal last piece to such a prefix produces a feasible
+partition.
+
+Set $A_i=F_i-Q_i$. For $j-i\geq d$ equation~\eqref{eq:interval}
+gives
+\begin{equation}
+ F_i+C(i,j)-Q_j=A_i-\Psi(X_i,Z_j),\qquad
+ \Psi(X_i,Z_j)=
+ \frac{c^\trans\adj(B)c}{\det B}.
+ \label{eq:kernel}
+\end{equation}
+For $d=1$ we use the convention $\adj([b])=[1]$.
+Here $X_i$ and $Z_j$ are two copies of the same type of prefix
+record, used in the row and column roles respectively. The record
+contains the design moments of orders $0,\ldots,2g$ and response
+moments of orders $0,\ldots,g$. Its dimension is
+\begin{equation}
+ q=3g+2.
+ \label{eq:q}
+\end{equation}
+These numbers determine $H$ and $h$. The scalar $Q$ is needed
+outside the kernel.
+
+For formal record variables $x,z\in\R^q$ let
+\[
+ B(x,z)=H(z)-H(x),\qquad c(x,z)=h(z)-h(x),
+\]
+and write
+\[
+ D(x,z)=\det B(x,z),\qquad
+ U(x,z)=c(x,z)^\trans\adj(B(x,z))c(x,z).
+\]
+Whenever $D>0$ we use $\Psi=U/D$. In particular, the threshold
+comparison on all actual long intervals is the polynomial predicate
+\begin{equation}
+ \Phi((x,A),(z,v))\quad\Longleftrightarrow\quad
+ D(x,z)>0\quad\text{and}\quad
+ (A-v)D(x,z)-U(x,z)<0.
+ \label{eq:phi}
+\end{equation}
+The determinant condition specifies the meaning of the predicate
+also away from the records arising in the input. We will invoke
+\eqref{eq:kernel} only for actual intervals for which
+Lemma~\ref{lem:interval} applies.
+
+\subsection{The reduction on a uniform grid}
+
+Suppose
+\[
+ x_r=x_1+(r-1)\Delta,\qquad W_r=w,\qquad \Delta,w>0.
+\]
+Each design moment in \eqref{eq:prefix} is a polynomial in $j$ of
+fixed degree, with coefficients determined by $x_1,\Delta,w$.
+To see this, the summands are polynomials in the index. For a
+monomial of degree $a$, the difference of a suitable multiple of
+$j^{a+1}$ has leading term $j^a$. Subtracting this difference
+reduces the degree. Induction and the condition of vanishing at zero
+give the required prefix polynomial. This construction uses
+rational constants and field operations on $x_1,\Delta,w$.
+
+For a nonempty grid put $\omega=(x_1,\Delta,w)$. These three
+real words are available after aggregation, with $w=W_1$ and
+$\Delta=x_2-x_1$ when $N\geq2$. For $N=1$ we may take
+$\Delta=1$. The admissible parameter range is
+$x_1\in\R$, $\Delta>0$, $w>0$. The same $\omega$ is used
+throughout the computation. It is a common parameter of the
+formulas and adds no coordinate to an individual record.
+
+Consequently the record can consist of the index and the $g+1$
+response moments. In this case
+\begin{equation}
+ q=g+2.
+ \label{eq:qgrid}
+\end{equation}
+For each fixed $g$, the predicate \eqref{eq:phi} is a fixed
+Boolean combination of polynomial sign tests over the rationals
+in the record variables, offsets, threshold, and $\omega$.
+The degree bounds are uniform over all admissible $\omega$.
+The first record coordinate, either the total prefix weight or
+the index, is strictly increasing.
+
+Equal spacing alone does not justify \eqref{eq:qgrid}. In
+particular, there is no prescribed polynomial in the index for the
+total of arbitrary input weights.
+
+\subsection{A static problem and its schedule}
+
+We call $I\times J$ a \emph{legal rectangle} if $I$ is a nonempty
+set of starting indices, $J$ a nonempty set of ending indices, and
+\begin{equation}
+ \max I+d\leq \min J.
+ \label{eq:legal}
+\end{equation}
+The static task on this rectangle is to compute, for each $j\in J$,
+\begin{equation}
+ \min_{i\in I}\{A_i-\Psi(X_i,Z_j)\}
+ \quad\text{and one index attaining the minimum}.
+ \label{eq:static}
+\end{equation}
+The offsets $A_i$ are supplied. Future values $F_j$ are absent
+from the query records.
+
+The next lemma makes precise how the unknown offsets in the full
+dynamic program are supplied to static instances.
+
+\begin{lemma}[Scheduling legal rectangles]
+\label{lem:schedule}
+Suppose \eqref{eq:static} can be solved on a legal rectangle of
+input size $M=\abs I+\abs J$ in
+$O(M^t\log^h(2+M))$ time and $O(M)$ words, with fixed $t>1$ and
+$h\geq0$. Then \eqref{eq:dp} and a minimizing index for every
+prefix can be computed in
+\[
+ O_g\bigl(n+N^t\log^{h+1}(2+N)\bigr)
+ \quad\text{time and}\quad O_g(n+N)\quad\text{words}.
+\]
+The same time accounting holds for expected bounds uniform over
+the supplied offsets.
+\end{lemma}
+
+\begin{proof}
+Construct a balanced binary interval tree with leaves
+$0,\ldots,N-1$, splitting a consecutive interval into two halves
+whose sizes differ by at most one. For a node $B=[a,b]$ define
+\[
+ L_B=\{j\in[1,N]\cap\mathbb Z:j\geq b+d\}.
+\]
+The columns assigned to $B$ are $J_B=L_B\setminus L_{P(B)}$ if
+$B$ has parent $P(B)$, and $J_B=L_B$ at the root. Empty assignments
+are skipped. Each $J_B$ is an integer interval or is empty.
+
+For a fixed $j$, the assigned nodes are precisely the maximal
+tree intervals contained in $[0,j-d]$. They partition that prefix.
+Thus every long transition $(i,j)$ belongs to exactly one of the
+rectangles $B\times J_B$. At any one depth there is at most one
+such maximal node for each $j$. Indeed, a maximal node below the
+root must be the fully included left child of a parent that is only
+partly included in the prefix. There is at most one partly included
+parent at a given depth.
+
+Maintain for each column its best value and witness from already
+processed long transitions. Process a node $B=[a,b]$ just after
+$F_b$ becomes final, starting with $F_0$. By this time all its row
+offsets are known. Its assigned columns are strictly later than
+$b$. All the observations needed to construct these columns are
+available. Use the static answers to update their tentative values,
+restoring $Q_j$ as in \eqref{eq:kernel}.
+
+Immediately before finalizing $F_j$, inspect the at most $d-1$
+possible short last pieces directly. Every long transition to $j$
+has already been processed, since its assigned node ends at an
+index at most $j-d$. Taking the smaller value and adding $\lambda$
+therefore gives \eqref{eq:dp}. This also proves correctness of
+the schedule by induction on $j$.
+
+At each depth the total number of rows is at most $N$, and the
+total number of assigned columns is at most $N$. Hence
+\[
+ \sum_{B\text{ at one depth}}(\abs B+\abs{J_B})^t
+       \leq (2N)^t.
+\]
+There are $O(\log(2+N))$ depths. Storing the tree, the assignment
+endpoints, and lists of nodes by right endpoint takes linear space.
+The workspace for a rectangle is released before the next one is
+processed.
+\end{proof}
+
+Following the stored indices from $N$ to zero recovers an optimal
+partition. For each selected long piece, its coefficients are
+$B^{-1}c$. Short pieces can be recovered by interpolation. Cuts can
+be placed at the midpoints of consecutive distinct abscissae
+belonging to different blocks. This reconstruction costs $O_g(N)$
+additional time. Adding the aggregation constants completes the
+output for the original input.
+
+\section{An elementary route to a subquadratic bound}
+\label{sec:elementary}
+
+We first prove a deliberately coarse search bound. Its construction
+will also serve later to enumerate sign patterns deterministically.
+
+\subsection{Point location for affine sign tests}
+
+\begin{lemma}[A polynomial-size comparison table]
+\label{lem:affinetable}
+Fix $l\geq0$. Given $s$ affine real functions on $\R^l$, one can
+deterministically construct a table in
+$O_l((s+1)^{a_l})$ arithmetic time and words, where
+\[
+ a_0=1,\qquad a_l=2a_{l-1}+2=3\cdot2^l-2.
+\]
+A point query takes $O_l(\log(2+s))$ time and returns a pointer
+to the complete sign vector at that point. The table explicitly
+stores the sign vectors at its terminal records. It handles zero
+functions, coincident functions, and points on their zero sets.
+\end{lemma}
+
+\begin{proof}
+In dimension zero the functions are constants and the single
+record is obtained by inspection.
+
+Write a point in positive dimension as $(u,t)$ with
+$u\in\R^{l-1}$. For every function with nonzero coefficient of
+$t$, its zero is the graph of an affine function $t=r_i(u)$.
+Form the list in dimension $l-1$ consisting of the original
+functions independent of $t$ and all differences $r_i-r_j$ for
+pairs with nonzero $t$ coefficients. This list has length
+$O((s+1)^2)$.
+
+Construct the lower-dimensional table recursively. Each terminal
+record of that table determines the signs of the functions
+independent of $t$ and the complete weak ordering of the numbers
+$r_i(u)$. For that record, store the ordered groups of equal
+roots and one representative affine function per group. There
+are at most $2s+1$ possibilities for $t$, counting both equality
+with a group and the open gaps between consecutive groups,
+including the two unbounded gaps when there is a root group.
+With no root group there is just the whole line. For each
+possibility the signs
+of all the original functions follow from the weak ordering and
+their $t$ coefficients. Preparing these records, including the
+weak ordering, costs $O_l((s+1)^2)$ per lower-dimensional
+terminal record.
+
+A query first locates $u$. It then binary searches the stored
+root groups by evaluating representative affine functions at
+$u$ and comparing with $t$. Equality has its own outcome. This
+gives the stated query time by induction on the fixed dimension.
+The construction time and storage satisfy the claimed exponent
+recursion. The records produced inductively consist of realizable
+affine sign vectors, since each extension in the $t$ coordinate
+uses an actual root or a nonempty gap.
+\end{proof}
+
+\subsection{Lifting the regression comparisons}
+
+For fixed rows $i$ and $i'$ write $D_i(z)=D(X_i,z)$ and
+$U_i(z)=U(X_i,z)$. On a legal rectangle the sign of the difference
+between the two objectives is the sign of
+\begin{equation}
+ (A_i-A_{i'})D_i(z)D_{i'}(z)
+       -U_i(z)D_{i'}(z)+U_{i'}(z)D_i(z).
+ \label{eq:pair}
+\end{equation}
+Use the unreduced coordinates \eqref{eq:q}. The entries of $B$ and
+$c$ are affine in $z$, so $D_i$ has degree at most $d$ and $U_i$
+has degree at most $d+1$. Thus \eqref{eq:pair} has degree at most
+$2d+1$.
+
+Let
+\[
+ l=\binom{q+2d+1}{2d+1}-1.
+\]
+Map $z$ to the vector of all its nonconstant monomials of degrees
+at most $2d+1$. The comparison polynomials are affine functions
+of this vector. The coordinates of the lift are computed with a
+fixed number of multiplications.
+
+For a group of $b$ rows, there are at most $b^2$ pairwise
+comparisons. Apply Lemma~\ref{lem:affinetable} to their lifted
+affine forms. At each terminal record store the winning row of
+a sequential minimum computation using the indicated comparisons,
+breaking ties in favor of the earlier row in the group. A terminal
+record that cannot occur at a lifted input need not represent a
+consistent ordering of the rational functions. The sequential
+computation can still be performed there. At every actual legal
+input the comparisons are consistent and the result is a minimizer.
+
+For example, the integer
+\[
+ K_g=2a_l+2
+\]
+bounds the exponent of the preprocessing time and space for $b$
+rows by $O_g(b^{K_g})$, including the winner computation. A column
+query costs $O_g(\log(2+b))$ time. Its actual objective value is
+obtained by evaluating \eqref{eq:kernel} at the stored row.
+
+\begin{proof}[Proof of Theorem~\ref{thm:elementary}]
+On a static rectangle of total input size $M$, group the rows into
+consecutive lists of size at most
+\[
+ b=\max\{1,\lfloor M^{1/K_g}\rfloor\}.
+\]
+Build one table at a time, query every column, update its best
+answer, and discard the table. We have $b^{K_g}\leq M$. If there
+are $m$ rows and $k$ columns, the total time is at most a constant
+depending on $g$ times
+\[
+ (1+m/b)\bigl(b^{K_g}+k\log(2+b)\bigr)
+   =O_g\bigl(M^{2-1/K_g}\log(2+M)\bigr).
+\]
+The working space is linear. Lemma~\ref{lem:schedule} gives total
+time
+\[
+ O_g\bigl(n+N^{2-1/K_g}\log^2(2+N)\bigr).
+\]
+Taking $c_g=1/(2K_g)$ proves the theorem.
+\end{proof}
+
+The exponent saving in this proof is small. The construction
+establishes subquadraticity without a hypothesis on the complexity
+of a semialgebraic decomposition. No algebraic number needs to be
+generated by the arrangement search.
+
+\subsection{A comparison with vertical ray shooting}
+
+There is a shorter geometric route to a more informative baseline
+exponent. We describe it separately so that its computational
+assumptions are explicit.
+
+Fix a positive rational $\eta$. Suppose that for $b$
+fixed-description semialgebraic sets in fixed dimension $p$,
+a structure can be built in expected $O_\eta(b^{p+\eta})$
+time, with $O_\eta(b^{p+\eta})$ stored words, and can return
+a label at the first intersection of an open upward vertical
+ray in $O_\eta(\log^2(2+b))$ time whenever a first point exists.
+Agarwal, Aronov, Ezra, and
+Zahl~\cite[Section~5.3, Theorem~5.3, pp.~21--24]{AAEZ}
+allow arbitrary selection among simultaneous first hits.
+The following calculation presumes the computational primitives
+of that structure and its applicability to the stated sets and
+queries.
+
+Take $p=q+1$. Associate to row $i$ the set
+\[
+ \set{(z,v):D_i(z)>0,\quad (A_i-v)D_i(z)-U_i(z)=0}.
+\]
+At a legal column $Z_j$ each set has exactly one point on the
+vertical line. For arbitrary supplied offsets its height is
+\[
+ A_i-\Psi(X_i,Z_j)=A_i+Q_i+C(i,j)-Q_j.
+\]
+Retain the prefix values $Q_i,Q_j$ from \eqref{eq:prefix}
+outside the kernel. A single scan of the rows gives
+$L=\min_{i\in I}(A_i+Q_i)$. Since $C(i,j)\geq0$, a ray
+starting at height $L-Q_j-1$ begins strictly below every
+candidate and returns a minimizing row. For the dynamic program
+$A_i+Q_i=F_i\geq0$, so the simpler starting height $-Q_j-1$
+also suffices. Grouping rows in blocks of size
+$\max\{1,\lfloor M^{1/(p+\eta)}\rfloor\}$ as above gives expected
+static time
+\[
+ O_\eta\bigl(M^{2-1/(p+\eta)}\log^2(2+M)\bigr).
+\]
+For sufficiently small $\eta>0$, the resulting expected total
+time is $O_{g,\delta}(n+N^{2-1/p+\delta})$.
+The affine exponents from this calculation are $11/6$ and $7/4$,
+respectively, before the loss $\delta$.
+
+This argument uses a first-intersection label, so it does not
+require listing several sets at a shared first point. A bound on
+the final size of a randomized structure alone would not bound
+its peak construction workspace. We do not use either its
+construction model or its workspace guarantee in the deterministic
+theorems.
+
+\section{Fixed-format predicates and deterministic samples}
+\label{sec:symbolic}
+
+The remaining algorithms make recursive use of geometric results
+on samples of constant size. Two implementation details matter.
+A sample must be obtainable in linear time at a recursion node,
+and geometric choices made for that sample must be usable through
+the allowed arithmetic operations.
+
+Throughout Sections~\ref{sec:symbolic}--\ref{sec:matrix},
+input lists on which frequencies, extrema, or labeled covers
+are defined are nonempty. Recursive calls with an empty row
+or column list are skipped. Empty sets may still be used for
+padding a list of covering sets.
+
+\subsection{Quantifiers and implicit choices}
+
+A semialgebraic description has \emph{bounded format} if its
+ambient dimension, number of polynomial sign conditions, polynomial
+degrees, and Boolean formula size are bounded by fixed constants.
+The coefficients are allowed to vary. A bounded-format family
+admits a finite list of formula types with variable coefficients.
+We use the same terminology for functions whose graphs have
+bounded format.
+
+For algorithmic use we take fixed formula types over the
+rationals. Real coefficients used in tests are supplied as
+input words, obtained by the allowed operations, or specified
+by fixed first-order formulas defining unique values from
+available data. In the last case the values can be eliminated
+from the tests as described below. Coefficients of a range
+varying over a prescribed format can be treated as free
+parameters.
+
+The fixed-size projection principle used here is the
+quantifier-elimination result described in
+Agarwal, Aronov, Ezra, and Zahl~\cite[Proposition~2.6 and the
+preceding discussion, p.~6]{AAEZ}. We recall an elementary
+argument for the part of this principle we need.
+
+\begin{lemma}[Fixed formulas]
+\label{lem:qe}
+A fixed first-order formula over the ordered real field, with
+rational constants and real input parameters, can be replaced
+effectively by a fixed Boolean combination of polynomial sign
+tests on the parameters. The number and degrees of the tests
+depend on the formula. In particular, such a predicate can be
+evaluated in a fixed number of arithmetic operations and
+comparisons.
+\end{lemma}
+
+\begin{proof}
+It suffices to eliminate one existentially quantified variable
+$t$ from a Boolean combination of signs of polynomials
+$P_1(t),\ldots,P_e(t)$ whose coefficients are functions of the
+remaining parameters. Branch on degrees, including the cases of
+identically zero polynomials, by testing coefficients.
+
+Form the product $P$ of the nonconstant, nonzero polynomials.
+When there is no such factor all signs are constant in $t$.
+Otherwise, on the real line the signs are constant between
+successive distinct real roots of $P$. Each bounded open gap
+contains a root of $P'$ by Rolle's theorem. The signs on
+unbounded gaps are given by the degrees and leading coefficients
+at the corresponding infinities. If $P$ has no real root,
+the signs are constant on the whole line. Thus it suffices to
+determine which sign vectors occur at the real roots of $P$
+and $P'$ and to include the sign vectors at the two infinities.
+
+Here is a finite arithmetic procedure for the root tests. For a
+nonconstant polynomial $T$ in this list, compute its square-free
+part $T_0=T/\gcd(T,T')$ by polynomial division, with branching on
+zero coefficients. Write $h=\deg T_0$. For a polynomial $R$,
+form the real symmetric matrix with entries
+\[
+ L_{ab}=\tr(m_{t^{a+b}R}),\qquad 0\leq a,b<h,
+\]
+where $m_S$ is multiplication by $S$ in the real algebra
+$\R[t]/(T_0)$, in its monomial basis. Polynomial remaindering
+computes all entries. Its signature is
+\begin{equation}
+ \sum_{\substack{T_0(r)=0\\r\in\R}}\sgn R(r).
+ \label{eq:signature}
+\end{equation}
+Indeed, evaluation at the distinct roots identifies the real
+algebra with a product of real factors and complex factors,
+one complex factor for each conjugate pair. This follows by
+interpolation, with conjugate values prescribed at conjugate
+roots. On a real factor the trace form is multiplication by
+$R(r)$. On a complex factor it is the real bilinear form
+$2\operatorname{Re}(R(r)uv)$, which has signature zero, including
+when $R(r)=0$. This proves \eqref{eq:signature}. Symmetric
+elimination computes the signature by congruences. If all diagonal
+entries vanish and an off-diagonal entry is nonzero, replacing a
+basis vector by the sum of the corresponding two basis vectors
+supplies a nonzero diagonal pivot. An all-zero remaining matrix
+contributes zero.
+
+Use \eqref{eq:signature} with
+$R=\prod_{\ell=1}^e P_\ell^{b_\ell}$ for
+$b_\ell\in\{0,1,2\}$. The resulting sums determine the number of
+real roots realizing every sign vector. In one coordinate the
+functions $1,\sigma,\sigma^2$ are linearly independent on
+$\{-1,0,1\}$, and their tensor products give an invertible
+evaluation matrix on the set of all sign vectors. We use the
+convention $\sigma^0=1$ also at zero.
+
+All intermediate degrees and loop lengths are bounded in terms
+of the original fixed formula. The finitely many branches in the
+arithmetic procedure can be expanded into sign conditions on the
+coefficients, clearing nonzero denominators with their signs
+accounted for. This eliminates one existential quantifier.
+Universal quantifiers follow by negation, and iteration eliminates
+a fixed number of quantifiers.
+\end{proof}
+
+\begin{lemma}[Implicit selection]
+\label{lem:choice}
+Suppose a fixed first-order condition on parameters $u$ and a
+tuple $b$ has at least one solution $b$ for every admissible $u$.
+A deterministic choice of a solution can be specified by a fixed
+first-order formula. Every fixed first-order predicate involving
+that chosen tuple can then be implemented by polynomial sign tests
+on $u$ and the other predicate inputs.
+\end{lemma}
+
+\begin{proof}
+For one coordinate, map the real line bijectively onto $(-1,1)$
+by $\theta(t)=t/(1+|t|)$. In the image of the nonempty feasible
+set let $a$ be its infimum. If $a$ belongs to the set, choose $a$.
+Otherwise the set contains an interval immediately to the right
+of $a$. This follows because, by Lemma~\ref{lem:qe}, a
+semialgebraic subset of the line is a finite union of intervals
+and points. Let $b_0$ be the supremum of the numbers $b>a$ such
+that $(a,b)$ is contained in the image. Choose $(a+b_0)/2$.
+The infimum, the supremum, and the interval containment conditions
+are first-order conditions. Inverting $\theta$ specifies a unique
+feasible real coordinate.
+
+For several coordinates, apply this rule to the first projection
+of the feasible set, then to the next projection with the earlier
+choices fixed. If finitely many discrete formula types or labels
+are possible, take the first feasible one in a fixed order.
+This defines a unique tuple by a fixed formula. Conjoin its
+defining condition with the desired predicate, existentially
+quantify the tuple, and use Lemma~\ref{lem:qe}.
+\end{proof}
+
+The chosen coefficients in Lemma~\ref{lem:choice} need not be
+expressible by field operations on the input. We store the
+constant-sized list of parameters defining the choice and use the
+compiled predicates for membership, containment, and intersection.
+The value of a general semialgebraic function may likewise be
+inexpressible by field operations. In the regression application
+every value that must be returned or used in \eqref{eq:dp} is
+evaluated by the rational expression \eqref{eq:kernel} or by the
+short-interval rule.
+
+\subsection{Pattern enumeration}
+
+We regard occurrences in a finite list as distinct when counting
+frequencies, even if their data are identical.
+
+\begin{lemma}[Polynomially many patterns]
+\label{lem:patterns}
+For a fixed bounded-format family of ranges, one can enumerate
+a list of at most $C(u+1)^C$ incidence patterns on any $u$
+input objects in $O((u+1)^C)$ time and words, with a suitable
+constant $C$. The list includes all realizable incidence patterns.
+Unrealizable extra patterns are permitted.
+\end{lemma}
+
+\begin{proof}
+After eliminating fixed quantifiers, the membership tests for
+the $u$ objects use $O(u+1)$ polynomials in the range parameters,
+of uniformly bounded degree. Lift the parameters to their
+nonconstant monomials of the required degrees. The tests become
+affine sign tests in a fixed dimension. Apply
+Lemma~\ref{lem:affinetable}, and convert the sign vectors at all
+terminal records to membership patterns using the prescribed
+Boolean formulas. Treat the finitely many formula types separately.
+The lifting can introduce extra patterns, but every actual range
+has its lifted parameter vector among the points classified by
+the table.
+\end{proof}
+
+\subsection{Deterministic approximation of range frequencies}
+
+For a list $P$ of length $m\geq1$ and a range $R$, write
+$\mu_P(R)=|P\cap R|/m$, counting occurrences. A
+$\rho$-approximation is a nonempty sublist $S$ for which
+\[
+ |\mu_P(R)-\mu_S(R)|\leq\rho
+ \qquad\text{for every range }R.
+\]
+A $1/r$-net is a sublist meeting every range of frequency strictly
+greater than $1/r$.
+
+\begin{lemma}[Constant-size sampling]
+\label{lem:sampling}
+Let $P$ be a list of $m\geq1$ occurrences. For a fixed
+bounded-format family of ranges and fixed rational
+$0<\rho<1/2$, a $\rho$-approximation of $P$ of size polynomial in
+$1/\rho$ can be obtained deterministically in $O_\rho(m)$ time
+and words. The selected occurrences may be taken without
+replacement.
+
+For every fixed integer $r\geq2$, a nonempty $1/r$-net of size at most
+$C_1r\log(2r)$ can be obtained deterministically in $O_r(m)$
+time and words. The constant $C_1$ depends only on the range
+family.
+\end{lemma}
+
+\begin{proof}
+We give the approximation construction first. In a population
+of $u\geq1$ occurrences having range frequency $p_0$, take a
+uniform sample of size $1\leq k\leq u$ without replacement.
+If its frequency is $\widehat p$, then for $e>0$,
+\begin{equation}
+ \Pr\{|\widehat p-p_0|>e\}\leq 2\exp(-2ke^2).
+ \label{eq:tail}
+\end{equation}
+For completeness, assign the positive number
+$b_i=\exp(t\,1_R(i))$ to the $i$th occurrence. The average of
+the products of $k$ distinct $b_i$ is at most
+$(\sum b_i/u)^k$. With their sum fixed, averaging any two of the
+$b_i$ leaves unchanged the sum of terms containing exactly one
+of the pair and increases or preserves the sum of terms containing
+both. Repeatedly averaging a largest and a smallest entry
+converges to the constant vector, as is seen from the decrease
+of the sum of squared deviations. This proves the product bound.
+It bounds the exponential moment for sampling without replacement
+by the one for independent sampling. For a Bernoulli variable
+of mean $p_0$ the logarithm of its centered exponential moment
+has value and derivative zero at the origin. Its second derivative
+is the variance under exponential tilting and is at most $1/4$.
+The logarithm is therefore at most $t^2/8$. Applying the exponential
+moment bound at $t=4e$ and $t=-4e$ to the two tails proves
+\eqref{eq:tail}.
+
+On a given list, enumerate the patterns of
+Lemma~\ref{lem:patterns}. If
+\begin{equation}
+ 2C(u+1)^C\exp(-2ke^2)<1,
+ \label{eq:local}
+\end{equation}
+there is a sample of size $k$ having error at most $e$ for every
+enumerated pattern. It can be found deterministically in time
+polynomial in $u+k$. Fix its draws in order, always choosing a
+remaining occurrence for which the conditional expected number
+of violated patterns does not increase. The expectation before
+a draw is the average of the conditional expectations after the
+possible draws. These expectations are computable by summing
+hypergeometric probabilities for the remaining counts in each
+pattern. The probabilities and comparisons can be computed with
+rational arithmetic. When the sample is fully fixed, the number
+of violations is an integer less than one. This argument also
+works with the extra patterns in the enumeration.
+
+Put $\theta=\rho/2$. Pad $P$ to length $M$, the least power of
+two at least $m$, using distinct dummy occurrences. Exclude the
+dummies from all ranges and include an additional range consisting
+of all real occurrences. On a list of length $u$, enumerate
+patterns on its real occurrences and extend them by zeros on
+the dummies. If there are no real occurrences, the zero pattern
+suffices. Appending the real-occurrence indicator gives at most
+$C(u+1)^C+1$ patterns. We absorb the extra pattern by enlarging
+$C$ in \eqref{eq:local} throughout the construction.
+
+Build a complete binary tree on the padded list. At height
+zero retain the one occurrence at each
+leaf. For height $h\geq1$ put
+\[
+ e_h=\frac{\theta}{16(h+1)^2},\qquad
+ k_h=\left\lceil K\theta^{-4}(h+1)^8\right\rceil,\qquad k_0=1.
+\]
+At a node concatenate the two child lists. If the result has
+length at most $k_h$, retain it. Otherwise compress it to $k_h$
+occurrences by the preceding deterministic construction with
+error $e_h$. The two child lengths are equal because the retained
+length depends only on height.
+
+There is a constant $K$ depending on the pattern bound for which
+\eqref{eq:local} holds at every compression. In fact, the population
+length is at most $2k_{h-1}$, and
+\[
+ 2k_he_h^2\geq
+       \frac{K\theta^{-2}(h+1)^4}{128}.
+\]
+The logarithm of the prefactor in \eqref{eq:local} is bounded by
+a constant times
+$1+\log K+\log(1/\theta)+\log(h+1)$.
+Increasing $K$ gives the strict inequality uniformly.
+
+For fixed $\rho$, the work at height $h$ per node is bounded by
+a polynomial in $h+1$. Since there are $M/2^h$ nodes at that
+height, the sum of the work, including storage if all the
+intermediate lists are retained, is $O_\rho(m)$.
+
+Errors from the two children are averaged before the new
+compression error is added. At the root the error for each range
+on the padded population is less than
+$\sum_{h\geq1}e_h<\theta/8$. Let $a=m/M\geq1/2$ be the original
+real fraction and $a'$ its root estimate. On discarding the
+dummy occurrences and normalizing the remaining list, the
+frequency error on any original range is at most
+\[
+ \frac{2(\theta/8)}{a'}\leq
+       \frac{\theta/4}{1/2-\theta/8}<\theta.
+\]
+This also shows that the retained real list is nonempty.
+
+The root list can still have length depending on the height of
+the tree. We perform a second compression stage to remove this
+dependence. While the current length $u$ exceeds a fixed threshold
+$L\geq6$, compress it to $\lceil\sqrt u\rceil$ occurrences with
+error $u^{-1/8}$. For sufficiently large $L$ condition
+\eqref{eq:local}
+holds, since its left side is bounded by
+\[
+ 2C(u+1)^C\exp(-2u^{1/4}).
+\]
+For integral $u\geq6$ we have $\lceil\sqrt u\rceil\leq u/2$,
+so each step at least halves the length. Reading the sequence
+of lengths backwards, the sum of the errors is bounded by
+\[
+ \frac{L^{-1/8}}{1-2^{-1/8}}.
+\]
+We can choose $L$ polynomial in $1/\rho$ to make this at most
+$\rho/2$ and to ensure the preceding tail bound. The initial
+length in this second stage is polynomial in $1+\log m$ for fixed
+$\rho$. Its additional polynomial work is $O_\rho(m)$. The final
+list is the required approximation. All sample selections were
+without replacement. In particular distinct input objects remain
+distinct in the approximation.
+
+To obtain a net, take a $1/(2r)$-approximation by this construction.
+It has size polynomial in $r$. Enumerate its patterns and require
+a new sample to meet all patterns having frequency at least
+$1/(2r)$. If there are $H$ enumerated patterns, $s$ independent
+draws with replacement have expected number of missed required
+patterns at most
+\[
+ H(1-1/(2r))^s.
+\]
+Take the least integer $s\geq1$ making this bound less than
+one. Since $H$ is polynomially bounded in $r$, we have
+$s=O(r\log(2r))$. Both the population size and $s$ are now
+constants for fixed $r$. A successful sequence can be found
+by enumeration. Discard repeated indices. At least one index
+remains because $s\geq1$. Every original range of frequency
+greater than $1/r$ has the required frequency on the
+approximation and is hit.
+
+The exponential functions in these arguments are used only to
+prove the bounds on the integers. Fixed constants can be chosen
+with rational inequalities, for instance using
+$\exp(-x)\leq a!/x^a$ for a sufficiently large fixed integer
+$a$. In the second compression stage a nonnegative frequency
+error $D$ exceeds $u^{-1/8}$ exactly when $uD^8>1$.
+The rounded sample size can be found by integer comparisons.
+\end{proof}
+
+In later applications a recursion node can refer to a bounded
+number of sampled input records and fixed predicates on those
+records. Its children are again given lists of original records.
+No sequence of formulas defining all ancestor regions is appended
+to a child's input. This keeps the format of an individual
+recursive search problem independent of its depth.
+
+\section{The general-degree partition bound}
+\label{sec:general}
+
+This section proves Theorem~\ref{thm:general}. We first specify the
+two external interfaces. Their roles differ. One partitions a set
+of points representing rows. The other partitions the space in
+which a threshold query is evaluated.
+
+\subsection{External partition interfaces}
+
+A set \emph{crosses} a cell if both the set and its complement meet
+the cell. Thus a predicate that is constant on the whole cell does
+not cross it. A zero set that contains a cell does not cross it
+under this convention.
+
+\begin{hypothesis}[Point partitions]
+\label{hyp:point}
+Fix $p\geq2$ and a bound on the degrees of real polynomials.
+For every sufficiently large integer $R$, every set of $s\geq1$
+distinct points of $\R^p$ admits a decomposition with at most $p$
+stages of ordinary cells and a bounded number of exceptional
+singleton cells. Within each stage the ordinary cells are
+pairwise disjoint connected semialgebraic sets. Those at stage
+$\ell$ have the following properties for some $R_\ell\geq R$.
+\begin{enumerate}
+\item Each contains at most $s/R_\ell$ input points.
+\item The zero set of any one polynomial of the prescribed degree
+bound crosses at most $C R_\ell^{1-1/p}$ cells at that stage.
+\end{enumerate}
+The cells and exceptional points cover the input, the total
+number and formats of the cells are bounded in terms of the
+fixed parameters and $R$, and $C$ is independent of $R$ and $s$.
+A remaining part of the ambient space may be included as a
+single cell containing no sample point.
+\end{hypothesis}
+
+Matou\v{s}ek and Pat\'akov\'a~\cite[Theorem~1.1(i), p.~3,
+Theorem~1.3, p.~4, and Section~4, pp.~12--14]{MP}
+give stage parameters in $[R,R^K]$, an exceptional set of
+size at most $R^K$, and the stated zero-set crossing and
+description bounds, for a fixed $K$. Their stages use connected
+components of successive variety differences. We split the
+finite remainder into singletons.
+
+The exceptional bound may be enlarged to at least $R$.
+For $s\leq R$ one can use just the $s$ singleton cells and the
+unsampled remainder. More generally, whenever $s<R_\ell$,
+no ordinary cell of that stage contains a sample point.
+The distinction between a point set and a multiset will matter
+in the transfer to an input of arbitrary size.
+
+\begin{hypothesis}[Range partitions]
+\label{hyp:range}
+Fix $p\geq2$, a bounded format for semialgebraic subsets of
+$\R^p$, and $0<\xi<\min\{1/4,1/p\}$. For a nonempty finite list
+of $s$ such subsets, allowing repetitions, there is a partition
+of all of $\R^p$ into cells of bounded format in at most $p+1$
+stages. If a nonempty stage has $J_\ell$ cells, each of its cells
+is crossed by at most
+\[
+ \frac{s}{4J_\ell^{\,1/p-\xi}}
+\]
+members of the list. The total number and formats of the cells
+are bounded in terms of $p,\xi$ and the input format, independently
+of $s$.
+\end{hypothesis}
+
+Agarwal, Aronov, Ezra, and
+Zahl~\cite[Lemma~4.6, Theorem~4.7(i)--(iii), and
+equations~(14)--(18), pp.~16--18]{AAEZ} give the stage bound
+with the factor $1/4$, allowing multiplicities and partitioning
+the entire ambient space. The zero-dimensional remainder consists
+of singletons, which cannot be crossed.
+
+To see the uniformity of the factor for small stages, suppose
+a stage has crossing fraction at most $c/D_0$ and
+$1\leq J_\ell\leq C_0D_0^p$ for a degree parameter $D_0$.
+Then
+\[
+ 4(c/D_0)J_\ell^{1/p-\xi}
+ \leq 4cC_0^{1/p-\xi}D_0^{-p\xi}.
+\]
+For fixed $c,C_0,p,\xi$ the right side is at most one for
+sufficiently large $D_0$. This includes $J_\ell=1$.
+
+The proof below uses the existence assertions in
+Hypotheses~\ref{hyp:point} and~\ref{hyp:range}, with the stated
+crossing conventions and uniform description bounds. The
+deterministic construction on samples is given separately.
+
+\subsection{Two contraction inequalities}
+
+For either prefix representation let $p=q+1$. The row point is
+$a=(x,A)\in\R^p$ and the threshold query is $y=(z,v)\in\R^p$.
+The predicate $\Phi(a,y)$ is \eqref{eq:phi}. In the grid case
+we suppress its common parameter $\omega=(x_1,\Delta,w)$.
+In Lemmas~\ref{lem:rowpartition}--\ref{lem:decision} and the
+subsequent row search, every predicate and implicit choice
+may use these three supplied words. All format, degree, time,
+and space bounds are uniform over their admissible values.
+In particular the degrees are bounded in terms of $g$.
+
+Fix a rational number $0<\eta<1/p$ and put
+\begin{equation}
+ \alpha=1-\frac1p+\eta,\qquad \gamma=p+\eta.
+ \label{eq:alphagamma}
+\end{equation}
+
+\begin{lemma}[Partition of rows]
+\label{lem:rowpartition}
+Under Hypothesis~\ref{hyp:point}, for any set $P$ of $m\geq1$
+distinct row points one can construct a partition of $\R^p$
+into a constant number of bounded-format cells in deterministic
+$O(m)$ time and words, so that for every $y\in\R^p$,
+\begin{equation}
+ \sum_{\ell:\ \Phi(\cdot,y)\text{ crosses }C_\ell}
+       \left(\frac{m_\ell}{m}\right)^\alpha\leq\frac12,
+ \qquad m_\ell=\abs{P\cap C_\ell}.
+ \label{eq:rowcontract}
+\end{equation}
+Here and below constants in the $O$ notation may depend on the
+fixed predicate and exponent parameters.
+\end{lemma}
+
+\begin{proof}
+First consider the existence of a partition with a stronger
+inequality on any nonempty finite distinct sample. On a connected cell a
+change in the truth value of $\Phi$ implies that some polynomial
+in its description vanishes somewhere and is nonzero somewhere
+on the cell. Indeed, a change between positive and negative values
+requires a zero by connectedness, and the other possible sign
+changes already involve a zero. A polynomial identically zero
+on the cell cannot account for a change.
+
+If $h$ is the number of polynomials in the predicate, the stage
+$\ell$ contribution to \eqref{eq:rowcontract}, using sample
+fractions, is at most
+\[
+ hC R_\ell^{1-1/p}R_\ell^{-\alpha}
+       =hC R_\ell^{-\eta}.
+\]
+Singleton cells cannot be crossed. The unsampled ambient
+remainder contributes zero on the sample. Summing over at most
+$p$ ordinary stages gives
+\[
+ \sum_\ell hC R_\ell^{-\eta}\leq phC R^{-\eta}\leq1/8
+\]
+for sufficiently large $R$.
+
+After this estimate, order the cells and subtract from each
+the union of all earlier cells, discarding empty differences.
+Neither the sample count nor the crossing indicator of a cell
+can increase under restriction. The resulting partition retains
+the estimate, and its formats remain bounded in terms of the
+fixed parameters and $R$. Connectedness was needed only before
+taking differences. Fix a bound $J$ on the number of resulting
+cells and a bound on their format.
+
+Use Lemma~\ref{lem:sampling} on the original point set, with the
+range family consisting of all cells of the chosen format.
+Choose a rational $0<\rho<1/2$ sufficiently small that
+$J\rho^\alpha\leq1/8$. The approximation is a set of distinct
+points because the sampling uses no replacement. Thus the
+existence statement just proved applies to it.
+
+Choose a partition on the sample on which the sum of powers of
+sample fractions over crossed cells is at most $1/8$ for all
+$y$. This condition is first-order for a constant-sized sample.
+The number of points in each cell can be specified by a finite
+disjunction. Crossing is expressed by two existential witnesses
+of different truth values. Rational powers of nonnegative
+numbers can be specified by polynomial equations and sign
+conditions. The ambient partition condition is also first-order.
+Lemma~\ref{lem:choice} supplies the partition predicates. We do
+not need to encode connectedness in this selection, since it
+was used only to establish the sample inequality.
+
+Let $w$ and $\widehat w$ denote the original and sample fractions
+of any selected cell. Then
+\[
+ |w^\alpha-\widehat w^\alpha|
+       \leq |w-\widehat w|^\alpha\leq\rho^\alpha
+\]
+by subadditivity of the $\alpha$ power on nonnegative numbers.
+Summing over crossed cells transfers the bound to at most
+$1/4$, which implies \eqref{eq:rowcontract}. Assign the original
+points to their cells by a scan. All choices and scans use
+$O(m)$ time and words.
+\end{proof}
+
+For the regression records, distinctness of row points follows
+from the strictly increasing first coordinate observed after
+\eqref{eq:qgrid}. The offsets $A_i$ need not be distinct.
+
+\begin{lemma}[Partition of threshold queries]
+\label{lem:querypartition}
+Under Hypothesis~\ref{hyp:range}, for a list of $m\geq1$ row
+points let $E_a=\{y:\Phi(a,y)\}$. There is a deterministic $O(m)$-time,
+$O(m)$-word construction of a constant-size bounded-format
+partition of threshold space for which
+\begin{equation}
+  \sum_\ell u_\ell^\gamma\leq\frac12,\qquad
+  u_\ell=\frac{\#\{a:E_a\text{ crosses }C_\ell\}}{m}.
+ \label{eq:querycontract}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Choose a positive rational $\xi<\min\{1/4,1/p\}$ so small that
+$\gamma(1/p-\xi)\geq1$. At one nonempty stage of
+Hypothesis~\ref{hyp:range}, the sum on a sample is at most
+\[
+ J_\ell\,4^{-\gamma}J_\ell^{-\gamma(1/p-\xi)}
+       \leq4^{-\gamma}.
+\]
+Since $p\geq3$ in this application,
+$(p+1)4^{-\gamma}<1/8$.
+
+Fix the resulting cell format and a bound $J$ on the number of
+cells. The range of rows for which $E_a$ crosses a given cell
+has bounded format as a function of the cell parameters, by
+Lemma~\ref{lem:qe}. Take a $\rho$-approximation for this family
+with rational $0<\rho<1/2$ and $J\gamma\rho\leq1/8$.
+Select a partition satisfying the
+sample inequality by Lemma~\ref{lem:choice}, as in the preceding
+proof. On $[0,1]$ the function $u^\gamma$ has derivative at most
+$\gamma$. Hence the total change of the sum in transferring
+from the sample is at most $J\gamma\rho$. The resulting bound
+implies \eqref{eq:querycontract}. Repetitions of identical
+sets are counted throughout.
+\end{proof}
+
+\subsection{A threshold decision structure}
+
+For a list of $m$ rows consider the decision problem
+\begin{equation}
+ \text{Does some row }a\text{ satisfy }\Phi(a,(z,v))?
+ \label{eq:decision}
+\end{equation}
+A positive answer must include one row label.
+
+\begin{lemma}[Decision and exact minimization]
+\label{lem:decision}
+Under Hypothesis~\ref{hyp:range}, for a nonempty list of
+$m\geq1$ rows one can construct a deterministic structure for
+\eqref{eq:decision} in $O(m^\gamma)$ time and words, with
+query time $O(\log(2+m))$. For a column $z$ at which all
+rows have positive denominator, one can obtain a row minimizing
+$A-\Psi(x,z)$ in $O(\log^2(2+m))$ time using this structure.
+\end{lemma}
+
+\begin{proof}
+At a decision node use Lemma~\ref{lem:querypartition}. For each
+nonempty cell, test whether some $E_a$ contains the entire cell.
+If so, retain one such label. If none does, recurse on just those
+sets crossing the cell, unless that list is empty, in which case
+the answer there is negative. At constant-size nodes use a direct
+scan. Cell containment and crossing are fixed first-order tests.
+A query follows one cell at each level. If the cell has no stored
+containing set, every set that might contain the query point must
+cross the cell. This proves the decision property by induction.
+
+By \eqref{eq:querycontract}, each recursive child has size at most
+$2^{-1/\gamma}m$. The depth is logarithmic. The recurrence for the
+construction time and an upper bound on storage has the form
+\[
+ T(m)\leq c m+\sum_\ell T(m u_\ell),
+\]
+where only nonempty recursive children occur. Induction with
+$T(m)\leq C m^\gamma$ works for a sufficiently large $C$, since
+the sum of the powers of the child sizes is at most
+$m^\gamma/2$.
+
+For minimization on a nonempty row list define
+\[
+ v_*=\min_a\{A-\Psi(x,z)\}.
+\]
+In this paragraph all denominators at $z$ are positive. The
+answer to \eqref{eq:decision} is then true exactly when $v>v_*$.
+We simulate the search at the \emph{right-hand limit} $v_*+0$.
+
+Every branch test at a node can be expressed by a bounded number
+of polynomial signs in $v$, with $z$ and the stored parameters
+fixed. Test the coefficients to recognize an identically zero
+polynomial. For any other polynomial $P$ determine the number
+of distinct real roots by Lemma~\ref{lem:qe}. This number is
+bounded by a constant. If it is zero, the sign on the whole
+line is $\sgn P(0)$. Otherwise each root $r$ can be specified
+by its rank among the distinct real roots, using a fixed formula
+giving the number of distinct roots smaller than $r$. For each such $r$,
+run the decision search from the root of the entire structure
+on the query $(z,r)$. This search takes $O(\log(2+m))$ time.
+The signs required at $r$ are obtained by Lemma~\ref{lem:qe}
+with the formula specifying $r$. Each such test uses $z$,
+the parameters of the node specifying $r$, the parameters of
+the node being tested, and any common grid parameters. Each
+node stores only a constant-sized sample and fixed choices.
+Thus the formula size is independent of the depths of both
+nodes.
+
+A positive answer gives $v_*<r$. A negative answer gives
+$r\leq v_*$. Together these tests locate the open interval
+between roots containing all sufficiently small rightward
+displacements of $v_*$. The sign of the polynomial on that
+open interval is given by another fixed formula. A multiple root
+requires no presumption about reversal of sign. The two unbounded
+intervals are included. This determines the simulated branch.
+
+There are $O(\log(2+m))$ simulated nodes with a constant number
+of whole-structure searches at each one. In particular, a trial
+root is compared with the minimum of the original list, even
+when the simulated branch is deep inside a subtree.
+
+All decisions on the finite simulated path agree with those at
+$v_*+e$ for some common sufficiently small $e>0$. The decision
+must be positive there. If there is a strictly larger row value,
+take $e$ smaller also than the gap to the next such value. Every
+positive witness on that path attains $v_*$. If all row values
+are equal the conclusion is immediate. The final row value is
+computed by the original rational expression. This proves both
+the time bound and exactness.
+\end{proof}
+
+\subsection{Searching the row partition}
+
+We now combine the two trees. Fix a cutoff $b\geq1$. A row node
+with more than $b$ points uses Lemma~\ref{lem:rowpartition}.
+Take one representative from each nonempty cell. For a column
+$z$, evaluate all its representatives and let $v$ be their minimum.
+Keep a representative attaining $v$. Recurse into every nonempty
+cell crossed by $\Phi(\cdot,(z,v))$. A cell containing a strict
+improvement has a true witness and also its representative, which
+is false for this strict predicate. Thus it is searched. A cell
+whose only best values tie the current minimum can safely be
+omitted if it is not crossed. The comparisons are repeated with
+new representatives in each child.
+
+A cell with more than $2^{-1/\alpha}$ times its parent's
+points cannot be crossed by any threshold query, by
+\eqref{eq:rowcontract}. Retain its representative at the parent
+and omit its subtree. For $\alpha=p_1/q_1$ with positive integers
+$p_1,q_1$, this size test is exactly
+\[
+ 2^{q_1}m_\ell^{p_1}>m^{p_1}.
+\]
+It uses integer arithmetic and requires no test quantifying
+over all threshold queries. Every remaining child has size
+at most $2^{-1/\alpha}m$. Stop at nonempty sets of size at most
+$b$, using Lemma~\ref{lem:decision} there.
+
+For one column, the sum of the $\alpha$ powers of the sizes of
+reached row nodes at depth $h$ is at most $2^{-h}m^\alpha$, by
+induction using \eqref{eq:rowcontract}. The number of reached
+nodes larger than $b$ at that depth is consequently at most
+$2^{-h}(m/b)^\alpha$. The total number of stopping children is
+bounded by a constant times the total number of larger nodes,
+with an additional one if the root is a stopping node. The
+work per column is bounded by
+\begin{equation}
+ O\left((1+(m/b)^\alpha)\log^2(2+m)\right).
+ \label{eq:rowquerytime}
+\end{equation}
+
+The row partition construction costs $O(m\log(2+m))$ over the
+tree, since the row sets at any one depth are disjoint. The
+stopping sets are disjoint as well. The sum of their decision
+structure construction times is at most a constant times
+$m b^{\gamma-1}$.
+
+For the static problem, let $M=m+k$ and choose
+$b=\lceil M^{1/(p+1)}\rceil$. The combined construction and
+search time is
+\begin{equation}
+ O\left(
+ M\log(2+M)+M b^{\gamma-1}
+ +M\bigl(1+(M/b)^\alpha\bigr)\log^2(2+M)
+ \right).
+ \label{eq:combinedtime}
+\end{equation}
+The exponents of the two potentially largest terms, before
+logarithms, are
+\[
+ 1+\frac{\gamma-1}{p+1}
+     =\frac{2p}{p+1}+\frac{\eta}{p+1},
+ \qquad
+ 1+\frac{p\alpha}{p+1}
+     =\frac{2p}{p+1}+\frac{p\eta}{p+1}.
+\]
+
+The static implementation need not retain all the decision
+structures. Process the row tree in depth-first order. On entering
+a node, update the answers of its assigned columns with the
+representatives' values. For each child in turn, scan the current
+column array and move the columns that should visit this child to
+a prefix of the array. Recompute the representative minimum from
+the node's fixed labels whenever necessary. A recursive call may
+reorder the prefix without changing the set in the parent array.
+After it returns, the parent can scan the whole array for the
+next child. Each node has only a constant number of children.
+This charges a constant amount per column visit as in
+\eqref{eq:rowquerytime}. The row sets can likewise be grouped
+in place. The underlying records are immutable and the arrays
+being permuted hold indices.
+
+At a stopping node use a single decision structure, query it on
+the assigned columns, and release it. Its maximum size is
+$O(b^\gamma)=O(M)$ since $\gamma<p+1$. The linear sampling
+workspace at a node can be released before descent. Only a
+constant number of parameters and indices per active level are
+required. Hence the whole rectangle computation uses $O(M)$
+words.
+
+\begin{proof}[Proof of Theorem~\ref{thm:general}]
+Choose $\eta$ in \eqref{eq:alphagamma} sufficiently small in
+terms of $p$ and $\delta$. Apply \eqref{eq:combinedtime} and
+Lemma~\ref{lem:schedule}, absorbing the logarithms and the
+loss from $\eta$ into $\delta$. With $p=3g+3$ in general and
+$p=g+3$ on the uniform grid, the exponent $2p/(p+1)$ gives the
+two stated formulas. Lemma~\ref{lem:interval} handles all
+short pieces, and the reconstruction following
+Lemma~\ref{lem:schedule} gives the required fit.
+\end{proof}
+
+\begin{remark}[Choice of fixed partition constants]
+\label{rem:constants}
+The order of the choices in Lemmas~\ref{lem:rowpartition}
+and~\ref{lem:querypartition} is important. One first fixes a
+sufficient geometric cell bound and its format. One then fixes
+the sample error for that format. Existence of these constants
+also permits an effective, if expensive, search for them.
+Enumerate integer bounds on the number of cells and their
+formats, choose the corresponding rational sample error, and
+compute the resulting upper bound on the approximation size
+from Lemma~\ref{lem:sampling}. For each positive sample length
+up to this bound, test whether every admissible sample has a
+partition satisfying the required stronger sample inequality.
+In the grid case universally quantify first over
+$x_1\in\R$, $\Delta>0$, and $w>0$. The partition may depend
+on these parameters and on the sample, and must satisfy the
+inequality for every threshold query in the row-partition
+test. The same proposed bounds must work for every admissible
+parameter tuple. These are sentences in the ordered real field
+over the rationals. The finite inequalities
+involving rational exponents have the polynomial encodings
+used in Lemma~\ref{lem:rowpartition}. The point samples are
+restricted to distinct points, and the range samples allow
+repetitions. The hypotheses and the contraction proofs ensure
+that some choice passes. This procedure depends on the fixed
+parameters, independently of the input length.
+\end{remark}
+
+\section{A search interface using labeled covers in two directions}
+\label{sec:search}
+
+The threshold search of the preceding section uses a dimension
+for the unknown minimum value. For the affine case we will
+instead compare the candidate functions directly. This section
+isolates the search principle in a form that can be used with
+other kernels.
+
+\subsection{The interface}
+
+Let $\omega$ be a tuple of a fixed number of real parameters
+supplied as input words. Admissibility of $\omega$ is specified
+by a fixed first-order formula over the ordered real field with
+rational constants. For each admissible $\omega$, let $\calX$
+and $\calZ$ be bounded-format semialgebraic row and column
+domains. Let
+\[
+ \Psi:\calX\times\calZ\longrightarrow\R
+\]
+have a bounded-format graph. The membership predicates for
+the two domains and the graph of $\Psi$ are given by fixed
+ordered-field formulas over the rationals with $\omega$ as
+common parameters. In particular, all real coefficients needed
+by these formulas beyond rational constants are accounted for
+by the supplied data. The graph specifies a unique real value
+at every point of the product domain.
+
+The static input consists of $m\geq1$ rows
+$(x_i,A_i)\in\calX\times\R$ and $k\geq1$ columns $z_j\in\calZ$.
+The required answer for each column is one label minimizing
+\begin{equation}
+ f_i(z)=A_i-\Psi(x_i,z).
+ \label{eq:searchfunction}
+\end{equation}
+If values must be output, assume in addition that actual
+evaluations of $\Psi$ are possible in a fixed number of allowed
+operations. Without this last assumption the interface below
+returns labels, and values used internally can be represented by
+their defining labels and parameters.
+
+\begin{definition}[Labeled cover property]
+\label{def:cover}
+For a real $\nu\geq1$, the kernel has the two labeled cover
+properties with exponent $\nu$ if for every fixed $\xi>0$
+there are a constant $C_\xi$ and format bounds such that the
+following hold for every admissible $\omega$.
+\begin{enumerate}
+\item For every finite nonempty list of $s$ rows, $\calZ$ has
+a cover by at most $C_\xi s^{\nu+\xi}$ semialgebraic sets. Each
+set has a row label $i$ for which $f_i$ is minimal among the
+list at every point of the set.
+\item For every finite nonempty list of $s$ pairs $(z_j,v_j)$
+with arbitrary real $v_j$, $\calX$ has a cover by at most
+$C_\xi s^{\nu+\xi}$ semialgebraic sets. Each set has a column
+label $j$ for which
+\begin{equation}
+  b_j(x)=v_j+\Psi(x,z_j)
+  \label{eq:reversefunction}
+\end{equation}
+is maximal among the list at every point of the set.
+\end{enumerate}
+The number bound $C_\xi s^{\nu+\xi}$ and the format bound for
+each individual covering set are uniform over the common
+parameters and the input coefficients. The individual format
+bound is independent of $s$. The constants may depend on the
+fixed domain and kernel formulas and on $\xi$.
+Repeated labels with identical functions and overlaps between
+sets are allowed.
+\end{definition}
+
+The second property is required for arbitrary offsets because
+the search will generate tentative values at the columns, before
+knowing the true minima. A label on a covering set is required
+to attain the weak extremum everywhere on that set. We do not
+require its uniqueness there.
+
+\begin{theorem}[Static search from two labeled covers]
+\label{thm:search}
+Suppose the domain, parameter, and graph descriptions satisfy
+the assumptions above and Definition~\ref{def:cover} holds with
+exponent $\nu$. For every fixed rational $a$ with
+\[
+ \frac{\nu}{\nu+1}<a<1
+\]
+the static problem \eqref{eq:searchfunction} on nonempty lists
+can be solved deterministically in
+\begin{equation}
+ O\left(\bigl(m+k+(mk)^a\bigr)\log(2+mk)\right)
+ \quad\text{time and}\quad O(m+k)\quad\text{words}.
+ \label{eq:searchbound}
+\end{equation}
+The constants are uniform over the common parameters of the
+specified domains and kernel. In particular, for total input
+size $M$ and any fixed $\delta>0$, one obtains time
+$O_\delta(M^{2\nu/(\nu+1)+\delta})$.
+\end{theorem}
+
+\subsection{Preparing the recursion}
+
+Fix $\xi>0$ sufficiently small that
+\begin{equation}
+  (\nu+\xi)(1-a)<a.
+ \label{eq:exponentcondition}
+\end{equation}
+We will use an integer $r\geq2$ sufficiently large in terms of
+the fixed constants. The two nets used for the principal covering
+steps have size at most
+$s=C_2r\lceil\log_2(2r)\rceil$, for an integer constant $C_2$
+chosen to accommodate both range families below. The rounded
+logarithm can be computed by doubling. Thus the number of
+covering sets in either direction is bounded by an
+integer $J$ of order
+\[
+ J=O_\xi\left((r\log(2r))^{\nu+\xi}\right).
+\]
+We can and do choose $r$ so that
+\begin{equation}
+ \frac{J^{1-a}+1}{r^a}\leq\frac12 .
+ \label{eq:searchcontract}
+\end{equation}
+This follows from \eqref{eq:exponentcondition}.
+
+The range families in our nets quantify over individual sets of
+the fixed covering format. Their description sizes do not grow
+with $r$. In particular, a conflict test does not conjoin the
+inequalities for all members of the sample defining a cover.
+
+On a sample of size at most $s$, the existence of a labeled
+cover of the asserted format can be expressed by a fixed formula.
+The formula says that every domain point belongs to some set
+and that the indicated label attains the required weak extremum
+throughout its set. Lemmas~\ref{lem:qe} and~\ref{lem:choice}
+supply the membership and conflict tests for a deterministically
+chosen cover. We assign a multiply covered input point to the
+first set containing it, but use the original covering sets
+when testing conflicts.
+
+As in Remark~\ref{rem:constants}, the bounds need not be supplied
+numerically by a geometric construction algorithm. One can
+enumerate proposed format bounds, $r\geq2$ and $J\geq1$, use
+the format to calculate a net size bound $s$, and test the two
+cover existence sentences for all sample sizes from 1 through
+$s$. In each sentence universally quantify over $\omega$
+subject to its fixed admissibility condition and over all
+samples in the appropriate domains. In the reverse sentence
+the offsets range over all real values. The covering sets and
+labels are existentially quantified after these inputs.
+Include \eqref{eq:searchcontract} in the test, using the fixed
+rational $a$. Lemma~\ref{lem:qe} makes these tests effective.
+The uniformity in Definition~\ref{def:cover} and
+\eqref{eq:exponentcondition} ensure termination. This is a
+fixed preliminary computation.
+
+\subsection{The two recursive steps}
+
+At every node maintain candidate answers for the columns in
+that node. All such answers can update the corresponding global
+static minima. A node containing only a bounded number of rows
+or only a bounded number of columns is solved by direct comparison.
+Empty lists require no search.
+
+\paragraph{At least as many columns as rows.}
+Suppose $k\geq m$. Take a $1/r$-net of the rows for the family of
+ranges
+\begin{equation}
+ \set{(x,A):
+   \exists z\in B,\quad
+   A-\Psi(x,z)<A_0-\Psi(x_0,z)} ,
+ \label{eq:forwardrange}
+\end{equation}
+where $B\subseteq\calZ$ is any set of the prescribed covering
+format and $(x_0,A_0)$ is any reference row. This family has
+bounded format by Lemma~\ref{lem:qe}. Compute the minimum over
+the sample and one witness at every column.
+
+Use the first labeled cover property for the sample. For a
+covering set $B$ with label $i_B$, assign to it its columns as
+specified above. Form a child having those columns and all
+original rows in \eqref{eq:forwardrange} with $i_B$ as reference.
+The range contains no sampled row, because $i_B$ is minimal on
+the whole set $B$ among the sample. It therefore contains at
+most $m/r$ rows. Writing $m_B,k_B$ for child sizes gives
+\begin{equation}
+ m_B\leq m/r,\qquad \sum_B k_B=k
+ \label{eq:forwardmass}
+\end{equation}
+before omitting empty children.
+
+If the sample minimum at an assigned column is not the true
+minimum, every strict improvement there occurs in its child.
+If it is the true minimum, an attaining label has already been
+retained. This proves the preservation of a minimizing witness.
+
+\paragraph{More rows than columns.}
+Suppose $m>k$. First take a $1/(rs)$-net of the rows for the
+single-threshold ranges
+\begin{equation}
+  \set{(x,A): A-\Psi(x,z)<v}.
+ \label{eq:thresholdrange}
+\end{equation}
+The number $s$ was fixed before this step, using the uniform
+net bound for the reverse cover. Computing this auxiliary net
+and evaluating its minimum at all columns costs $O_r(m+k)$.
+Write $v_j$ for this minimum at $z_j$ and keep a corresponding
+row label. The set of rows strictly improving $v_j$ has size
+at most $m/(rs)$, since no auxiliary sample row belongs to it.
+
+Use the resulting pairs $(z_j,v_j)$ as a list of column objects.
+Take a $1/r$-net $T$ of this list for the ranges
+\begin{equation}
+ \set{(z,v):
+   \exists x\in B,\quad
+   v+\Psi(x,z)>v_0+\Psi(x,z_0)},
+ \label{eq:reverserange}
+\end{equation}
+where $B\subseteq\calX$ ranges over the second covering format
+and $(z_0,v_0)$ is a reference pair. Its size is at most $s$.
+For this net define the exceptional rows
+\begin{equation}
+ E=\set{i:\ \exists t\in T,\quad
+                  A_i<v_t+\Psi(x_i,z_t)}.
+ \label{eq:exception}
+\end{equation}
+By the bounds for \eqref{eq:thresholdrange},
+\[
+ \abs E\leq \abs T\,\frac{m}{rs}\leq\frac mr.
+\]
+Make a child with rows $E$ and \emph{all} the columns.
+
+For the remaining rows, take a reverse labeled cover of $\calX$
+from the pairs in $T$. Assign each remaining row point to one
+set $B$ of this cover with its maximal label $t_B$. At that row,
+\[
+ A_i\geq b_{t_B}(x_i).
+\]
+Consequently any strict improvement of $v_j$ by row $i$ implies
+\[
+ b_j(x_i)>A_i\geq b_{t_B}(x_i).
+\]
+Such a column must be in the range \eqref{eq:reverserange}
+defined by $B$ and $t_B$. Use that range of columns with the
+assigned rows as another child. It contains no member of $T$
+and hence has at most $k/r$ columns. For the ordinary children
+we have
+\begin{equation}
+ k_B\leq k/r,\qquad \sum_B m_B\leq m.
+ \label{eq:reversemass}
+\end{equation}
+The exceptional child preserves all improvements by exceptional
+rows, including improvements at the columns of $T$ themselves.
+
+The need to retain this child can be seen even with $\Psi=0$.
+Suppose all row offsets are one except for a single zero, and
+the preliminary sample contains only rows of value one. This
+sample can satisfy the net condition if $m\geq rs$. For every
+column the exceptional row is then the unique true minimizer.
+Removing it after forming the reverse cover would lose the
+answer. In neither recursive step have we used an unknown
+optimal threshold.
+
+\subsection{Proof of the search bound}
+
+\begin{proof}[Proof of Theorem~\ref{thm:search}]
+Set $W(m,k)=(mk)^a$ for nonempty lists. When $k\geq m$, the
+concavity of $t^a$ and \eqref{eq:forwardmass} give
+\[
+ \sum_B (m_B k_B)^a
+       \leq (m/r)^a J^{1-a}k^a.
+\]
+When $m>k$, the same calculation using
+\eqref{eq:reversemass} gives the bound
+$(k/r)^a J^{1-a}m^a$ for the ordinary children. The exceptional
+child contributes at most $(mk/r)^a$. In both directions the
+sum of the children's $W$ is at most $W/2$ by
+\eqref{eq:searchcontract}.
+
+The product of the child sizes decreases by at least a factor
+$r$ in every nonempty recursive call. The depth is therefore
+$O(\log(2+mk))$. We also need a bound on the linear work when
+a column or a row can enter several children. In the first
+direction the total number of columns in the children is at
+most $k$, and there are at most $Jm/r$ row occurrences. In the
+second direction the total number of row occurrences, including
+the exceptional child, is at most $m$, and there are at most
+$Jk/r+k$ column occurrences. Thus in either direction the sum
+of the children's linear sizes is bounded by
+\[
+ m+k+C_r\min\{m,k\}.
+\]
+Since $a\geq1/2$ and $m,k\geq1$,
+$\min\{m,k\}\leq(mk)^a$. Let $L_h$ be the sum of the linear
+sizes of the nodes at depth $h$. The contraction of $W$ shows
+that
+\[
+ L_h\leq m+k+C_r\sum_{i=0}^{h-1}2^{-i}(mk)^a
+       \leq m+k+2C_r(mk)^a .
+\]
+At each node, sampling, selecting the cover, computing the
+tentative answers, and preparing the children take time linear
+in its size with constants depending on $r$. A direct comparison
+at a terminal node also satisfies this bound. The depth estimate
+now proves \eqref{eq:searchbound}.
+
+For space, keep the input records in immutable arrays and perform
+the recursion on arrays of their indices. Prepare only one child
+at a time. Scan and permute the row and column arrays so that the
+selected child lists occupy their respective prefixes. A recursive
+call may reorder those prefixes, leaving the parent sets
+unchanged. The next child can be prepared by scanning the parent
+sets again. There are at most $J+1$ children.
+
+The parent keeps its constant-size samples, label choices, and
+the parameters needed for its covering predicates. In the reverse
+step the threshold $v_j$ can be evaluated again from the parent's
+auxiliary row sample if necessary. A child's tentative improvement
+to the global answer at $j$ never replaces this defining threshold
+in the parent's tests. When preparing ordinary children,
+recompute $i\notin E$ from \eqref{eq:exception} using the
+stored sample $T$ and the parent's defining thresholds. This
+costs $O_r(1)$ per row since $\abs T\leq s$. No indicator
+array for $E$ is retained across recursive calls. The large
+sampling workspace can be released before descent. The
+recursion stack uses a constant
+number of words per level in addition to the original lists,
+the answer array, and a linear temporary workspace. The total
+space is $O(m+k)$.
+
+For a bounded-format kernel whose values are only specified by
+graphs, a sampled $v_j$ is represented by its defining row and
+column. In particular, before the pattern enumeration for the
+reverse net, substitute this representation into the incidence
+predicate and eliminate the implicitly specified values by
+Lemma~\ref{lem:qe}. The resulting polynomial tests use the
+original records and common input parameters. The same
+procedure applies to membership and conflict tests. In recursive calls
+the input rows and columns are original objects, so these
+representations do not accumulate nested formulas. For the
+regression kernel direct rational evaluation suffices.
+
+Finally choose $a$ sufficiently close to $\nu/(\nu+1)$ and
+absorb the logarithm into $\delta$ to obtain the bound in terms
+of $M$.
+\end{proof}
+
+The search theorem needs no relation between the row offsets.
+In particular, it does not use convexity of the sequence $F_i$,
+Monge inequalities for the cost matrix, or a bound on the number
+of changes of the best row during a scan through the columns.
+
+\section{Three-variable covers and the equally spaced case}
+\label{sec:three}
+
+The principal geometric input for the affine results concerns
+minimization diagrams of functions of three variables. We first
+state the precise version needed, then treat ties and limits
+explicitly.
+
+\subsection{The external geometric input}
+
+\begin{hypothesis}[Three-variable vertical decomposition]
+\label{hyp:three}
+Fix a bounded format for graphs of continuous, everywhere-defined
+semialgebraic functions $\R^3\to\R$. For every $\xi>0$ there
+is a constant $C_\xi$ such that for every nonempty list of
+$s\geq1$ such functions with no two agreeing on a nonempty
+open set, there is a collection of at most $C_\xi s^{3+\xi}$
+full-dimensional semialgebraic regions whose union is dense in
+$\R^3$. Each region carries one function label attaining the
+minimum throughout that region. The format of an individual
+region is bounded independently of $s$ and of the coefficients
+of the input functions. The bound includes inputs with tangencies
+and other degeneracies consistent with the stated conditions.
+\end{hypothesis}
+
+Agarwal, Ezra, and Sharir~\cite[Section~1, p.~5,
+Sections~2--2.2, pp.~7--11, and Theorem~3.1,
+pp.~28--31]{AES} state a nearly cubic bound for vertical
+decomposition of the minimization diagram of
+constant-complexity semialgebraic trivariate functions.
+For the format requirement here one needs the final
+subdivision into constant-complexity pseudoprisms, including
+the subdivision of the projected bases in the second stage.
+The initial vertical columns alone need not have
+constant-complexity bases. The constant-complexity bounding
+surfaces and projected arcs of the final regions can be specified
+by a bounded number of polynomial graphs, intersections, root
+branches, and real endpoints. Fixed projections and choices of
+root branches preserve bounded format by
+Lemma~\ref{lem:qe}.
+
+The theorem statement in~\cite{AES} does not impose a general
+position restriction or require globally smooth input graphs.
+The proof adopts general position, continuity, and total
+definition as simplifying assumptions and indicates that the
+restrictions can be removed. Its discussion of subdivision
+includes singularities, silhouettes, and overlapping vertical
+faces. The argument in Section~3.1 of that paper also uses
+generic intersection configurations and pairwise equality
+loci separating regions of opposite order.
+
+Our applications include continuous piecewise-algebraic functions
+with possible nonsmooth seams and nongeneric contacts.
+Proposition~\ref{prop:cubic} below removes coincidences on open
+sets. It does not ensure transversality, resolve higher-order
+contacts, or smooth the input graphs. Applying a result confined
+to smooth patches in general position would require a uniformly
+bounded subdivision of each graph into smooth pieces, control of
+their boundaries, and a treatment of tangencies and singularities
+preserving both the region count and the individual format bound.
+We retain Hypothesis~\ref{hyp:three} explicitly because we have
+not verified the degeneracy reduction in this generality.
+The randomized construction and cutting bounds
+in~\cite[Theorems~4.1(iii) and~4.2(iii)]{AES} are not required.
+
+\subsection{A limit lemma for bounded-format sets}
+
+A limiting cover will be used twice. Simply taking limits of
+coefficients of defining polynomials could lose the signs of
+those polynomials on their limiting zero sets. The following
+lemma handles this issue.
+
+\begin{lemma}[Pointwise stabilization of membership]
+\label{lem:limit}
+Fix an integer $J\geq1$. Consider a sequence of ordered lists
+of at most $J$ semialgebraic subsets of $\R^h$. Give each set
+a label from a fixed finite nonempty list. Suppose that each
+set has a uniform format bound. There is a subsequence, padded
+with empty sets if necessary, with fixed labels in each position,
+and a list
+of $J$ labeled semialgebraic sets such that, for every fixed point,
+membership in each position of the subsequence is eventually
+constant and equals membership in the corresponding limiting
+set.
+
+The format bound for each limiting set depends only on $h$ and
+the original format bound, independently of $J$.
+\end{lemma}
+
+\begin{proof}
+Fix the list lengths, labels, Boolean formula types, and degree
+bounds by using padding and a subsequence. There are finitely
+many sign polynomials under consideration. For one sign
+polynomial write its coefficient vector as $c_n$ and the vector
+of all monomials up to its degree bound as $u(x)$. If infinitely
+many $c_n$ are zero, restrict to those indices and use the zero
+sign. Otherwise restrict to nonzero vectors and pass to a
+subsequence on which $c_n/\norm{c_n}$ converges to a unit
+vector $b_1$.
+
+At every fixed $x$ with $b_1\cdot u(x)\ne0$, the eventual sign
+of $c_n\cdot u(x)$ is the sign of $b_1\cdot u(x)$. At points
+with $b_1\cdot u(x)=0$, the value of $c_n\cdot u(x)$ is
+unchanged if $c_n$ is replaced by its orthogonal projection
+onto $b_1^\perp$. Apply the same argument to these projected
+vectors. Either an identically zero subsequence is reached or
+a new unit vector $b_2\perp b_1$ is obtained. Continue projecting
+onto the common orthogonal complement of the vectors already
+selected. The dimension decreases at every nonterminal step.
+
+The eventual sign at any fixed $x$ is consequently the sign of
+the first nonzero member of the list
+\[
+ b_1\cdot u(x),\ b_2\cdot u(x),\ \ldots
+\]
+or zero if all are zero. This rule is a Boolean combination of
+boundedly many sign tests, with the bound given by the original
+number of monomials.
+
+Repeat the finite subsequence selection for all the polynomials
+in all the positions. Previously obtained eventual signs persist
+under passage to a subsequence. Substituting the sign rules into
+the original formulas gives the asserted limiting sets. The
+number of tests replacing an individual polynomial depends only
+on its degree and ambient dimension.
+\end{proof}
+
+Two consequences will be used. If every fixed point belongs to
+the union of the lists for all sufficiently large indices, the
+limiting list covers that point. Also, if a fixed point belongs
+to a limiting set, any necessary property of membership that
+holds in the limit along that subsequence applies at that point.
+Both statements follow from the finiteness of the list and
+eventual membership. No convergence of the points themselves
+is involved.
+
+\subsection{Passing to ties and boundaries}
+
+\begin{proposition}[Closed labeled covers in three variables]
+\label{prop:cubic}
+Under Hypothesis~\ref{hyp:three}, for every fixed $\xi>0$,
+every nonempty list of $s\geq1$ continuous, everywhere-defined
+semialgebraic functions of three real variables, with a common
+bounded format, admits a cover of
+$\R^3$ by $O_\xi(s^{3+\xi})$ closed semialgebraic sets of
+uniformly bounded format, each carrying a minimizing label.
+The same conclusion holds for maximizing labels.
+\end{proposition}
+
+\begin{proof}
+First suppose no two functions agree on a nonempty open set.
+Apply Hypothesis~\ref{hyp:three}. Taking the closure of each
+of the finitely many regions covers the whole space, since their
+union is dense. Every weak minimizing inequality persists on
+the closure by continuity. The closure of a fixed-format set
+has fixed format by the usual first-order condition that every
+positive-radius ball meets the set.
+
+Now allow arbitrary ties. Denote the functions by $f_1,\ldots,f_s$
+and consider $f_i(x)+it$ for $t>0$. For any pair $i\ne j$, the
+set of values $c$ for which the fiber
+$\{x:f_i(x)-f_j(x)=c\}$ has nonempty interior is semialgebraic
+by Lemma~\ref{lem:qe}. It is countable because disjoint nonempty
+open sets in $\R^3$ contain distinct rational points. A countable
+semialgebraic subset of the line is finite. There are therefore
+only finitely many exceptional $t$ for the pair, and only
+finitely many for the whole list.
+
+Choose a sequence of positive $t$ decreasing to zero and avoiding
+those exceptions. The perturbed functions have a uniform graph
+format, and the preceding argument gives labeled covers with
+the same bounds along this sequence. Use
+Lemma~\ref{lem:limit} after padding to the common covering number.
+The limiting list covers every point. At a point belonging to a
+limiting set labeled $i$, the inequalities
+$f_i(x)+it\leq f_j(x)+jt$ hold eventually for every $j$. Letting
+$t$ decrease to zero gives all the weak inequalities for the
+original functions. Take closures once more. Finally, negating
+the functions converts minimization to maximization.
+\end{proof}
+
+This proof handles identical functions and ties on open sets.
+In particular one cannot assume that the strictly winning regions
+of the original functions are dense. Two identical zero functions
+already violate that assumption. The perturbation argument
+removes open ties from the input to
+Hypothesis~\ref{hyp:three}. The remaining generality of that
+hypothesis is still needed.
+
+\subsection{An everywhere-defined grid kernel}
+
+Now let $g=1$ with equally spaced distinct abscissae and equal
+aggregate weights as in Section~\ref{sec:dp}. The row and
+column records have three
+coordinates, consisting of the index and two response moments.
+For an integer length $\ell=j-i$ direct evaluation gives
+\begin{equation}
+ \det(H_j-H_i)
+     =w^2\Delta^2\,\frac{\ell^2(\ell^2-1)}{12}.
+ \label{eq:griddet}
+\end{equation}
+Indeed, translating the abscissae leaves this determinant
+unchanged. On $\ell$ consecutive grid positions the centered sum
+of squares of the abscissae is
+$\Delta^2\ell(\ell^2-1)/12$, and the determinant is $w^2\ell$
+times that sum. In particular the denominator is at least
+$w^2\Delta^2$ for every legal pair $\ell\geq2$.
+
+The polynomial continuation of these moments to arbitrary real
+indices does not preserve positivity. With unit spacing and
+weights the determinant at formal length $1/2$ is $-1/64$.
+We therefore define on all of $\R^3\times\R^3$ the kernel
+\begin{equation}
+ \widehat\Psi(x,z)
+       =\frac{U(x,z)}{\max\{w^2\Delta^2,D(x,z)\}}.
+ \label{eq:extension}
+\end{equation}
+It is continuous with a bounded-format graph. It agrees with
+\eqref{eq:kernel} at all legal input pairs, and is evaluable by
+field operations and comparisons. Its graph has a fixed
+ordered-field description over the rationals with the supplied
+common parameters $\omega=(x_1,\Delta,w)$. Their admissibility
+condition is $\Delta>0$, $w>0$ with arbitrary real $x_1$.
+The graph format is uniform on this parameter range.
+The maximum in the denominator can introduce a nonsmooth
+seam where $D(x,z)=w^2\Delta^2$.
+
+\begin{corollary}[Uniform-grid affine search]
+\label{cor:grid}
+Under Hypothesis~\ref{hyp:three}, the kernel
+\eqref{eq:extension} has the two labeled cover properties with
+$\nu=3$. A legal rectangle of total input size $M$ for affine
+regression on this grid can be solved in
+$O_\delta(M^{3/2+\delta})$ time and $O_\delta(M)$ words.
+\end{corollary}
+
+\begin{proof}
+For any fixed rows, the functions
+$A_i-\widehat\Psi(x_i,z)$ are continuous semialgebraic functions
+of the three coordinates of $z$. For any fixed pairs $(z_j,v_j)$,
+the functions $v_j+\widehat\Psi(x,z_j)$ have the corresponding
+properties in the three coordinates of $x$. Their formats are
+uniform. Apply Proposition~\ref{prop:cubic} in the two directions,
+then Theorem~\ref{thm:search} with $a>3/4$ arbitrarily close to
+$3/4$.
+\end{proof}
+
+The short-interval calculation remains essential, since the
+determinant at length one is zero. No claim that
+\eqref{eq:extension} represents the true short-interval cost is
+needed.
+
+\section{A five-variable cover for weighted affine regression}
+\label{sec:matrix}
+
+An arbitrary affine design has three independent symmetric
+matrix entries and two response moments. Thus the row and
+column records now have five coordinates. We derive the needed
+cover using a structural property of symmetric $2\times2$
+matrices and Proposition~\ref{prop:cubic}. We do not assume a
+general decomposition bound with exponent five for arbitrary
+functions of five variables.
+
+\subsection{The matrix search problem}
+
+Write $\Sym_2$ for the real symmetric $2\times2$ matrices and
+$\preceq$ for the positive semidefinite order. Consider a
+nonempty list of $s\geq1$ sites
+\[
+ (H_b,h_b,A_b)\in\Sym_2\times\R^2\times\R,\qquad 1\leq b\leq s.
+\]
+There is a specified common upper bound $H_*$ with
+$H_b\preceq H_*$ for every $b$. On
+\begin{equation}
+ \calD=\set{(H,h)\in\Sym_2\times\R^2:H-H_*\succ0}
+ \label{eq:matrixdomain}
+\end{equation}
+define
+\begin{equation}
+ f_b(H,h)=A_b-(h-h_b)^\trans(H-H_b)^{-1}(h-h_b).
+ \label{eq:matrixfunction}
+\end{equation}
+All the matrices being inverted are positive definite.
+The domain is open and has bounded semialgebraic format, as
+does each function on it.
+
+\begin{theorem}[Matrix cover]
+\label{thm:matrixcover}
+Under Hypothesis~\ref{hyp:three}, for every fixed $\xi>0$ and
+every nonempty list of $s$ sites as above, the domain
+\eqref{eq:matrixdomain} has a cover by $O_\xi(s^{5+\xi})$
+semialgebraic sets, each with a label minimizing
+\eqref{eq:matrixfunction} throughout that set. Each individual
+set has a format bound independent of $s$, the common matrix
+$H_*$, and the site coefficients.
+\end{theorem}
+
+The proof occupies the next three subsections. One label will
+specify a proposed minimizing function, a second will specify a
+farthest point in an auxiliary plane, and a three-variable cover
+will determine the remaining comparisons.
+
+\subsection{Two completions of squares}
+
+Fix a candidate label $a$ and a query $(H,h)\in\calD$. Define
+\begin{equation}
+ B=H-H_a,\qquad \beta=B^{-1}(h-h_a),\qquad v=f_a(H,h).
+ \label{eq:betadef}
+\end{equation}
+For each competing site $b$ put
+\begin{align}
+ D_b&=H_a-H_b, & p_b&=h_a-h_b, \notag\\
+ e_b&=p_b-D_b\beta, &
+ d_b&=A_b-A_a-2p_b^\trans\beta+\beta^\trans D_b\beta .
+ \label{eq:ed}
+\end{align}
+The quantities $D_b,p_b$ are fixed once $a,b$ are chosen, and
+$e_b,d_b$ depend on the two coordinates of $\beta$.
+
+\begin{lemma}[Matrix comparison]
+\label{lem:schur}
+The candidate $a$ minimizes \eqref{eq:matrixfunction} at $(H,h)$
+if and only if for every $b$ one of the following two conditions
+holds.
+\begin{enumerate}
+\item $d_b>0$ and $B\succeq e_be_b^\trans/d_b-D_b$.
+\item $d_b=0$, $e_b=0$, and $B\succeq-D_b$.
+\end{enumerate}
+In particular, $d_b<0$ and the case $d_b=0$, $e_b\ne0$ are
+both inadmissible.
+\end{lemma}
+
+\begin{proof}
+Since $H-H_b\succ0$, completing squares in the first two
+coordinates of a block quadratic form shows that $f_b(H,h)\geq v$
+is equivalent to
+\[
+ \begin{pmatrix}
+ H-H_b&h-h_b\\
+ (h-h_b)^\trans&A_b-v
+ \end{pmatrix}\succeq0.
+\]
+Conjugate this matrix by the invertible matrix
+$\left(\begin{smallmatrix}\Id&-\beta\\0&1\end{smallmatrix}\right)$,
+using its transpose on the left. The result is
+\begin{equation}
+ \begin{pmatrix}B+D_b&e_b\\e_b^\trans&d_b\end{pmatrix}.
+ \label{eq:congruence}
+\end{equation}
+Equivalently the difference between the function values is
+\[
+ f_b(H,h)-f_a(H,h)
+       =d_b-e_b^\trans(B+D_b)^{-1}e_b.
+\]
+For $d_b>0$, completing the square in the last coordinate of
+\eqref{eq:congruence} gives the first condition. A negative
+$d_b$ is excluded by evaluation on the last coordinate vector.
+When $d_b=0$ and $e_b\ne0$, choose a vector $y$ with
+$e_b^\trans y\ne0$. Varying the last coordinate in the quadratic
+form of $(y,t)$ makes this form negative for some $t$.
+For $d_b=e_b=0$ positive semidefiniteness means precisely
+$B+D_b\succeq0$. This proves the assertion.
+\end{proof}
+
+Call $\beta$ \emph{admissible for $b$} if $d_b>0$ or if both
+$d_b$ and $e_b$ vanish. When admissible define
+\begin{equation}
+ M_b=
+ \begin{cases}
+ e_be_b^\trans/d_b-D_b,&d_b>0,\\
+ -D_b,&d_b=0,\ e_b=0 .
+ \end{cases}
+ \label{eq:Mb}
+\end{equation}
+For $b=a$ the second case gives $M_a=0$.
+
+\begin{remark}
+The zero case cannot be accepted solely by inspecting $d_b$.
+For example, take $H_a=\Id$, $H_b=0$, $h_a=0$,
+$h_b=(-1,0)^\trans$, and $A_a=A_b=0$. At $H=2\Id,h=0$ we have
+$\beta=0$, $d_b=0$, and $e_b=(1,0)^\trans$. The two values are
+$f_a=0$ and $f_b=-1/2$. If one changes $h_b$ to zero, the zero
+case becomes admissible. If one then changes $A_b$ to $-1$,
+the competitor has $d_b<0$ and $e_b=0$. These are examples for
+the matrix comparison, with no requirement that the arbitrary
+site matrices in the example be prefix moments.
+\end{remark}
+
+For $L\in\Sym_2$, introduce its half-trace and two remaining
+coordinates
+\begin{equation}
+ u(L)=\frac{L_{11}+L_{22}}{2},\qquad
+ \zeta(L)=\left(\frac{L_{11}-L_{22}}{2},L_{12}\right).
+ \label{eq:cone}
+\end{equation}
+The eigenvalues of $L$ are $u(L)\pm\norm{\zeta(L)}$. In
+particular,
+\[
+ L\succeq L'
+ \quad\Longleftrightarrow\quad
+ u(L)\geq u(L')+\norm{\zeta(L)-\zeta(L')}.
+\]
+For admissible $\beta$ write
+\[
+ u=u(B),\quad \zeta=\zeta(B),\qquad
+ u_b=u(M_b),\quad \zeta_b=\zeta(M_b).
+\]
+Lemma~\ref{lem:schur} now says that $a$ wins exactly when every
+competitor is admissible and
+\begin{equation}
+ u\geq\max_b\{u_b+\norm{\zeta-\zeta_b}\}.
+ \label{eq:farthest}
+\end{equation}
+For fixed $\beta$ this is an additively weighted farthest-distance
+comparison in a plane. The dependence of the sites on $\beta$
+is part of the problem and must be retained in the decomposition.
+
+\subsection{Restriction to directions and regularization}
+
+Fix a second candidate label $k$. For the moment suppose that
+all competitors are admissible. On a ray
+$\zeta=\zeta_k+\rho w$ with $\rho\geq0$ and $\norm w=1$, the
+condition that $k$ attains the maximum in \eqref{eq:farthest}
+is
+\begin{equation}
+ u_k+\rho-u_b-\norm{\zeta_k-\zeta_b+\rho w}\geq0
+       \qquad\text{for every }b.
+ \label{eq:rayraw}
+\end{equation}
+The left side is nondecreasing in $\rho$ by the triangle
+inequality. There may, however, be no radius satisfying the
+comparison, and some matrices \eqref{eq:Mb} may be undefined
+at other values of $\beta$. Both issues must be resolved before
+using an everywhere-defined continuous function bound.
+
+For $\tau>0$, define the following matrices for every
+$\beta\in\R^2$:
+\begin{equation}
+ M_b^\tau=
+    \frac{e_be_b^\trans}{\max\{d_b,\tau\}}-D_b
+          +\frac{\max\{0,-d_b\}}{\tau}\Id.
+ \label{eq:regularization}
+\end{equation}
+Write $u_b^\tau=u(M_b^\tau)$ and
+$\zeta_b^\tau=\zeta(M_b^\tau)$.
+
+\begin{lemma}[Admissible and inadmissible limits]
+\label{lem:reg}
+For a fixed $\beta$ admissible for $b$, $M_b^\tau=M_b$ for
+all sufficiently small positive $\tau$. At any fixed $\beta$
+inadmissible for $b$,
+$u_b^\tau\longrightarrow+\infty$ as $\tau\downarrow0$.
+Always $u_b^\tau\geq-u(D_b)$.
+\end{lemma}
+
+\begin{proof}
+For $d_b>0$ the first assertion follows once $\tau<d_b$.
+For $d_b=e_b=0$ the added terms are zero for all $\tau$.
+If $d_b=0$ and $e_b\ne0$, the half-trace contribution of the
+first term is $\norm{e_b}^2/(2\tau)$. If $d_b<0$, the last term
+contributes $-d_b/\tau$. Both added terms are positive
+semidefinite for all $\tau>0$, proving the lower bound as well.
+\end{proof}
+
+The unit circle is covered by the two rational charts
+\begin{equation}
+ w_\pm(t)=\pm\frac{(1-t^2,2t)}{1+t^2},
+              \qquad t\in\R .
+ \label{eq:charts}
+\end{equation}
+Fix either chart and use $w(t)$ to denote it. For the candidate
+pair $a,k$ define
+\begin{align}
+ L_b^\tau(\beta,t,\rho)
+   &=u_k^\tau+(1+\tau)\rho-u_b^\tau
+       -\norm{\zeta_k^\tau-\zeta_b^\tau+\rho w(t)},\notag\\
+ R_b^\tau(\beta,t)
+   &=\min\set{\rho\geq0:L_b^\tau(\beta,t,\rho)\geq0}.
+ \label{eq:radius}
+\end{align}
+
+\begin{lemma}[Continuous radial thresholds]
+\label{lem:radii}
+For each fixed $\tau>0$ and chart, all the functions $R_b^\tau$
+are finite, continuous, everywhere-defined semialgebraic functions
+of $(\beta_1,\beta_2,t)\in\R^3$. Their graph formats have a bound
+independent of $s,\tau$ and the coefficients of the sites.
+Moreover,
+\[
+ L_b^\tau(\beta,t,\rho)\geq0
+       \quad\Longleftrightarrow\quad
+ \rho\geq R_b^\tau(\beta,t)
+ \qquad(\rho\geq0).
+\]
+\end{lemma}
+
+\begin{proof}
+The expression $L_b^\tau$ is continuous in all its variables.
+For any $\Delta>0$ the triangle inequality gives
+\[
+ L_b^\tau(\beta,t,\rho+\Delta)
+       -L_b^\tau(\beta,t,\rho)\geq\tau\Delta .
+\]
+It therefore tends to positive infinity with $\rho$ and is
+strictly increasing on the nonnegative ray. The threshold is
+zero if the value at zero is nonnegative, and otherwise is the
+unique positive root. This proves finiteness and the equivalence.
+
+For continuity at a parameter point with positive threshold
+$R$, choose any $0<e<R$. The comparisons at $R-e$ and $R+e$
+are strictly negative and positive, respectively. These signs
+hold in a neighborhood of the parameter point, giving the
+desired two-sided bound on nearby thresholds. At a parameter
+point with threshold zero, the comparison at any fixed $e>0$
+is strictly positive and stays positive in a neighborhood.
+Nonnegativity of the nearby thresholds then gives continuity there.
+
+The graph condition specifying the smallest nonnegative radius
+is a fixed first-order formula. Norms can be specified through
+a nonnegative variable whose square is the sum of the squared
+coordinates. All terms in \eqref{eq:regularization} have
+positive denominators, and the chart denominators in
+\eqref{eq:charts} are positive. Lemma~\ref{lem:qe} gives the
+uniform graph description.
+\end{proof}
+
+The slope $1+\tau$ in \eqref{eq:radius} permits a finite
+threshold even for input parameters at which the original
+comparison \eqref{eq:rayraw} fails along the entire ray.
+The added scalar matrix in \eqref{eq:regularization} rules out
+negative $d_b$ in the limit, including when $e_b=0$.
+
+Continuity in Lemma~\ref{lem:radii} allows nonsmooth behavior.
+The formulas in \eqref{eq:regularization} change at $d_b=\tau$
+and $d_b=0$. In \eqref{eq:radius} the norm argument can vanish,
+and the threshold can pass between zero and a positive root
+along $L_b^\tau(\beta,t,0)=0$. These features are among the
+reasons for requiring the generality specified in
+Hypothesis~\ref{hyp:three}.
+
+\subsection{Pulling the three-variable covers back to query space}
+
+\begin{proof}[Proof of Theorem~\ref{thm:matrixcover}]
+For fixed $\tau>0$, candidate labels $a,k$, and a chart
+\eqref{eq:charts}, use Proposition~\ref{prop:cubic} on the
+functions in \eqref{eq:radius}, taking the maximizing version.
+Let $D_0$ be a covering set in the resulting three-dimensional
+cover and let $\ell$ be its maximal label.
+
+For these choices form a subset of the original five-dimensional
+query space. It consists of $(H,h)\in\calD$ satisfying
+\begin{equation}
+ \begin{aligned}
+  \exists\,t\in\R,\ \rho\geq0\quad&
+       (\beta,t)\in D_0,\\
+  &\zeta=\zeta_k^\tau+\rho w(t),\\
+  &\rho\geq R_\ell^\tau(\beta,t),\\
+  &u\geq u_k^\tau+\rho .
+ \end{aligned}
+ \label{eq:pullback}
+\end{equation}
+Here $B,u,\zeta$ are determined by the query and $a$ as above.
+Before applying Lemma~\ref{lem:qe}, eliminate $\beta$ by
+solving $B\beta=h-h_a$. On $\calD$ we have $B\succ0$, so
+this solution is unique and its rational expressions have
+positive denominator $\det B$. Substitution and clearing
+denominators preserve bounded format. Give the set the proposed
+minimizing label $a$.
+
+The formula \eqref{eq:pullback} has bounded format after
+quantifier elimination. In particular, it uses only the
+description of $D_0$, the common domain condition, the fixed
+labels $a,k,\ell$, and the parameters in the displayed
+expressions. We have not reintroduced a conjunction of $s$
+competitor tests. By the uniform graph bound in
+Lemma~\ref{lem:radii}, a single constant $C_\xi$ in
+Proposition~\ref{prop:cubic} suffices for all choices of
+$a,k$, both charts, and all $\tau>0$. An integer upper bound
+on the number of sets over these choices for each fixed $\tau$ is
+\begin{equation}
+ J=2s^2\left\lceil C_\xi s^{3+\xi}\right\rceil
+   =O_\xi(s^{5+\xi}).
+ \label{eq:countfive}
+\end{equation}
+
+For fixed $\tau$ these sets are auxiliary objects. We prove a
+coverage property and a correctness property as $\tau$ decreases
+to zero.
+
+\smallskip
+\noindent\emph{Coverage at each fixed query.}
+Fix $(H,h)\in\calD$ and choose a true minimizing label $a$.
+By Lemma~\ref{lem:schur} all competitors are admissible at the
+corresponding $\beta$. Since there are only finitely many of
+them, Lemma~\ref{lem:reg} gives $M_b^\tau=M_b$ simultaneously
+for all $b$ once $\tau$ is sufficiently small.
+
+Choose $k$ attaining the maximum in \eqref{eq:farthest} and put
+$\rho=\norm{\zeta-\zeta_k}$. If $\rho>0$, choose the direction
+of $\zeta-\zeta_k$. If $\rho=0$, choose any unit direction.
+The charts supply a finite real parameter for the chosen
+direction in at least one of them. The comparisons in
+\eqref{eq:rayraw} hold, and hence they still hold with slope
+$1+\tau$. Thus $\rho\geq R_b^\tau(\beta,t)$ for every $b$.
+Also $u\geq u_k^\tau+\rho$. Any covering set containing
+$(\beta,t)$ in the chosen chart fulfills
+\eqref{eq:pullback}. The fixed query therefore belongs to the
+union of the auxiliary sets for every sufficiently small $\tau$.
+
+\smallskip
+\noindent\emph{Correctness of a label persisting at a fixed query.}
+Suppose a fixed query belongs to auxiliary sets with the same
+$a,k$ along a sequence $\tau\downarrow0$. The witnesses
+$t,\rho$ may vary along this sequence. By the last inequality
+of \eqref{eq:pullback} and Lemma~\ref{lem:reg},
+\begin{equation}
+ 0\leq\rho\leq u-u_k^\tau\leq u+u(D_k).
+ \label{eq:rhoBound}
+\end{equation}
+The label $\ell$ maximizes the thresholds on $D_0$.
+Consequently $\rho\geq R_b^\tau(\beta,t)$ for every $b$ and
+Lemma~\ref{lem:radii} gives
+\begin{align}
+ u_b^\tau+\norm{\zeta-\zeta_b^\tau}
+   &\leq u_k^\tau+(1+\tau)\rho\notag\\
+   &\leq u+\tau\rho
+          \qquad\text{for every }b.
+ \label{eq:limitineq}
+\end{align}
+The right side converges to $u$ by \eqref{eq:rhoBound}.
+If any competitor were inadmissible, its half-trace would
+diverge to positive infinity by Lemma~\ref{lem:reg}, contradicting
+\eqref{eq:limitineq}. Thus all competitors are admissible and
+their regularized matrices eventually equal the true ones.
+Taking the limit in \eqref{eq:limitineq} yields
+\eqref{eq:farthest}, so $a$ is a true minimizing label.
+This conclusion requires neither convergence of the directions
+nor a unique farthest label.
+
+\smallskip
+For the final cover take $\tau=1,1/2,1/3,\ldots$. First eliminate
+the quantified variables from each formula
+\eqref{eq:pullback}. Pad the ordered lists with empty sets to
+the common integer length $J$ in \eqref{eq:countfive},
+recording the two candidate labels with
+each set. Apply Lemma~\ref{lem:limit} to these quantifier-free
+lists. The format bound remains independent of $s$. The first
+property just proved gives coverage of every query. The second
+property shows that every limiting set carries a correct label
+at each of its points in $\calD$. Intersect the sets with
+$\calD$ if needed. One can also take closures relative to
+$\calD$ since all the functions \eqref{eq:matrixfunction} are
+continuous there. This completes the proof.
+\end{proof}
+
+The order of the last two operations is significant. The
+coefficient subsequences are taken on the projected sets in
+the original query space. A limiting argument on witnesses
+before elimination could require control of the unbounded chart
+parameter $t$. Only the nonnegative radius needs the bound
+\eqref{eq:rhoBound} in the proof above.
+
+Theorem~\ref{thm:matrixcover} is an existence assertion. In
+the finite computations in Theorem~\ref{thm:search}, the
+algorithm selects a cover satisfying the original minimizing
+inequalities on a constant-sized sample. It never calculates a
+convergent sequence of regularized covers.
+
+\subsection{The two orientations of a regression rectangle}
+
+For an affine regression rectangle $I\times J$ put
+\[
+ H_{\mathrm L}=H_{\max I},\qquad
+ H_{\mathrm R}=H_{\min J}.
+\]
+Positivity of the observation weights gives
+$H_i\preceq H_{\mathrm L}$ for all $i\in I$ and
+$H_j\succeq H_{\mathrm R}$ for all $j\in J$.
+Lemma~\ref{lem:interval} and legality give
+$H_{\mathrm R}-H_{\mathrm L}\succ0$.
+
+It is convenient to use the two full domains
+\begin{align*}
+ \calX&=\set{(K,c)\in\Sym_2\times\R^2:K\preceq H_{\mathrm L}},\\
+ \calZ&=\set{(H,h)\in\Sym_2\times\R^2:H\succeq H_{\mathrm R}}.
+\end{align*}
+Their product has $H-K\succ0$. The kernel on it is
+\begin{equation}
+ \Psi((K,c),(H,h))=(h-c)^\trans(H-K)^{-1}(h-c).
+ \label{eq:matrixkernel}
+\end{equation}
+All its values are computable by the allowed arithmetic.
+Take the independent entries of $H_{\mathrm L},H_{\mathrm R}$
+as the supplied common parameters of the rectangle, retained
+in all its recursive subproblems. Their admissibility condition
+is $H_{\mathrm R}-H_{\mathrm L}\succ0$. The domain conditions
+and this admissibility condition have fixed polynomial
+descriptions over the rationals by the principal-minor tests.
+The graph of \eqref{eq:matrixkernel} has such a description
+by clearing the positive determinant of $H-K$.
+
+\begin{corollary}[Two matrix covers]
+\label{cor:matrixsearch}
+Under Hypothesis~\ref{hyp:three}, the kernel
+\eqref{eq:matrixkernel} on these domains satisfies
+Definition~\ref{def:cover} with $\nu=5$.
+\end{corollary}
+
+\begin{proof}
+For the forward direction use Theorem~\ref{thm:matrixcover}
+with $H_*=H_{\mathrm L}$ and restrict its cover to $\calZ$.
+
+For the reverse direction, take any column pairs
+$((H_j,h_j),v_j)$. Form sites
+\[
+  (-H_j,-h_j,-v_j)
+\]
+for another application of the matrix theorem, now with common
+upper bound $-H_{\mathrm R}$. For a row domain point $(K,c)$
+the transformed query $(-K,-c)$ exceeds that upper bound by
+a positive definite matrix. Its site objectives are
+\[
+ -v_j-\bigl((-c)-(-h_j)\bigr)^\trans
+       \bigl((-K)-(-H_j)\bigr)^{-1}
+       \bigl((-c)-(-h_j)\bigr)
+       =-v_j-\Psi((K,c),(H_j,h_j)).
+\]
+A minimizing site in this transformed problem maximizes the
+desired reverse function. Pull the cover back by the linear
+sign change and restrict to $\calX$. The restrictions and
+linear changes preserve the uniform format bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:affine}]
+For arbitrary positive weights use
+Corollary~\ref{cor:matrixsearch} and
+Theorem~\ref{thm:search} with $a>5/6$ sufficiently close to
+$5/6$. This gives static time with exponent arbitrarily close
+to $5/3$ and linear words. For the equal-weight uniform grid
+use Corollary~\ref{cor:grid} and $a>3/4$ sufficiently close
+to $3/4$. Apply Lemma~\ref{lem:schedule} in both cases, making
+the two choices close enough to absorb its logarithmic factor
+into $\delta$. The prefix formulas, the short-interval rule,
+and reconstruction in Section~\ref{sec:dp} apply unchanged.
+\end{proof}
+
+\section{Using the search bounds and interpreting their scope}
+\label{sec:scope}
+
+\subsection{What a static search call requires}
+
+We summarize the data dependencies for direct use of these results.
+A static search call specifies finite row and column lists. The
+row offsets must already be known. No value associated to the
+optimal solution of a column is required as input.
+
+For polynomial regression the call can use the records of
+\eqref{eq:prefix}, with $Q_i$ incorporated into the row offsets
+as in \eqref{eq:kernel}. On a legal rectangle let
+\[
+ L_j=\min_{i\in I}\{A_i-\Psi(X_i,Z_j)\}.
+\]
+The output needed by the dynamic program is $Q_j+L_j$ and
+one attaining index. The penalty $\lambda$ is added once in
+\eqref{eq:dp}. An empty row set can be represented by a flag
+for a missing minimum. A row for which no offset is available
+is excluded from a static call. In the present unconstrained
+problem all prefix values are finite.
+
+The general-degree search of Section~\ref{sec:general} uses
+a fixed polynomial threshold predicate in a common ambient
+dimension on the two sides, with any grid parameters supplied,
+distinct row points for the point partition interface, and
+positive denominators at the columns to be minimized. Its
+exponent is determined by the threshold dimension $p$.
+Theorem~\ref{thm:search} requires the fixed domain and graph
+descriptions of Section~\ref{sec:search}, accessible common
+parameters, and two uniform labeled cover properties on the
+product domain. The reverse property must hold for arbitrary
+offsets. Its exponent is determined by the cover exponent $\nu$.
+The actual matrix domains in Corollary~\ref{cor:matrixsearch}
+are one way to supply the product-domain condition.
+
+All costs for selected witnesses are evaluated on the original
+inputs. Closed overlaps in a cover can be resolved by the order
+of the covering sets. The search need only retain one optimal
+label. Neither a prescribed order among all minimizers nor
+enumeration of all optimal partitions is part of the output.
+
+For clarity, the progression of affine exponents from the
+different geometric reductions is given in
+Table~\ref{tab:affine}. Each entry allows an arbitrarily small
+positive exponent loss. The ray-shooting row has the separate
+computational assumptions stated in Section~\ref{sec:elementary}.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Reduction & Arbitrary positive weights & Uniform grid\\
+\midrule
+Vertical ray shooting, expected time & $11/6$ & $7/4$\\
+Two partitions of threshold space and rows & $12/7$ & $8/5$\\
+Two labeled covers & $5/3$ & $3/2$\\
+\bottomrule
+\end{tabular}
+\caption{Affine exponents under the respective external interfaces.
+The uniform grid has equal aggregate weights.
+The last two rows use deterministic sampling and implicit geometric
+choices.}
+\label{tab:affine}
+\end{table}
+
+\subsection{Where the dimension reduction enters}
+
+For a general polynomial degree $g$, the numerator and denominator
+of the long-interval transition are polynomials in a fixed number
+of moments. A threshold test introduces one more scalar, leading
+to $p=3g+3$ or $p=g+3$. The partition construction and the
+choice of stopping size $M^{1/(p+1)}$ give the exponent
+$2p/(p+1)$.
+
+For an affine fit the comparison matrix has order two. After
+fixing a proposed winning label, completing squares in the last
+coordinate of \eqref{eq:congruence} permits a comparison with
+the semidefinite order of the matrices $M_b$. The linear
+coordinates \eqref{eq:cone} identify this order with a Euclidean
+distance inequality. Fixing a farthest label then leaves the
+two parameters of $\beta$ and one direction parameter to the
+external three-variable bound. The two label choices contribute
+the factor $s^2$ in \eqref{eq:countfive}.
+
+This argument does not extend by the same calculation to
+symmetric matrices of arbitrary order. For larger matrices the
+positive semidefinite condition does not have the
+half-trace and two-coordinate norm characterization used in
+\eqref{eq:cone}. Even in order two, the behavior of a planar
+farthest-distance diagram at one fixed $\beta$ does not by
+itself control the number of regions as both components of
+$\beta$ vary.
+
+A closely related dimension reduction occurs in the point--line
+nearest-neighbor searches of Agarwal, Ezra, and
+Sharir~\cite[Sections~7--9, Theorems~7.4 and~9.2]{AESpoint}.
+In particular, their Section~8.1, equations~(2)--(5) and
+Lemma~8.1, pp.~22--25, use candidate-specific trivariate
+envelopes for comparisons in four-dimensional line-query
+space, together with sampling and recursive conflict lists.
+For $m$ points and $n$ query lines, their Theorem~9.2, p.~29,
+reports an expected offline bound of order
+$m^{4/7}n^{6/7}+m+n$ up to subpolynomial factors.
+
+The first footnote of~\cite[p.~1]{AES} identifies a technical
+gap in the SODA~2024 proceedings proof and describes a different
+approach to vertical decomposition. We use~\cite{AESpoint} here
+for the earlier geometric reduction and search methods. The
+affine bounds remain conditional on Hypothesis~\ref{hyp:three},
+without independent support for that hypothesis from the
+proceedings proof.
+
+The weighted affine reduction in Section~\ref{sec:matrix}
+concerns a five-dimensional matrix domain. It uses radial
+comparisons and requires reverse covers for arbitrary offsets.
+The exceptional child in \eqref{eq:exception} preserves improvements
+at the sampled columns when the reverse search uses trial values.
+No representation of a regression query as a point--line
+nearest-neighbor query is assumed.
+
+\subsection{Degenerate configurations and the arithmetic model}
+
+There are several distinct issues concerning degeneracy.
+
+\begin{itemize}
+\item At repeated abscissae, aggregation is justified by the
+single-value convention. If a segmentation model permits cutting
+between observations at the same abscissa and assigning them
+different predictions, that is a different feasibility condition.
+\item Short intervals are handled without inverting a singular
+Gram matrix. On an aggregated interval of length exactly $d$,
+the inverse exists and the residual is zero by interpolation.
+\item Zero signs are part of the affine arrangement construction,
+the implicit choices, and the threshold searches. An equality
+of two trial values cannot justify discarding a whole group of
+candidates. The improvement condition used for recursion is
+strict, and a single attaining witness is retained.
+\item The two limits in Sections~\ref{sec:three} and
+\ref{sec:matrix} are existence arguments for bounded-format
+covers. They are different from the right-hand search for the
+unknown minimum in Lemma~\ref{lem:decision}. The latter is an
+actual finite sequence of sign tests at implicitly specified
+roots.
+\end{itemize}
+
+For rational input, the coefficient of a chosen semialgebraic
+cell need not be rational. Generating that coefficient as an
+ordinary real word using field operations alone would be
+unjustified. For example, rational starting data and rational
+constants cannot produce $\sqrt{2}$ using such operations.
+Lemma~\ref{lem:choice} implements predicates involving selected
+coefficients without returning the coefficients. The least-squares
+coefficients and values requested for the final output are
+available by the field operations in Lemma~\ref{lem:interval}.
+
+The time bounds count arithmetic operations and comparisons.
+They impose no constant bound on the bit length of a word. Even
+the sum of rational input moments may have a denominator whose
+bit length grows with the number of observations. The sampling
+construction may also manipulate large integer counts in exact
+rational calculations. These results do not give a subquadratic
+bit bound or estimates of numerical stability in floating-point
+arithmetic.
+
+\subsection{Boundaries of the result}
+
+The scheduling lemma allows the use of future \emph{observations}
+to prepare static queries, while respecting the order in which
+the optimal prefix costs become known. It proves a bound for the
+full-input problem. A data structure that must answer before
+the next observation is available has a different storage and
+construction requirement.
+
+The problem allows a free polynomial on each piece. Continuity
+constraints can couple the fits of adjoining blocks and invalidate
+the scalar recurrence \eqref{eq:dp}. A local roughness penalty
+can also change the interval minimization problem. Storath and
+Weinmann~\cite[Equation~(2), p.~3, and Theorems~3--4]{SW}
+study discontinuous smoothing splines with measurement error
+scales, a smoothing parameter, and a charge for cuts. They
+explicitly discuss the piecewise-linear limit as their parameter
+$p$ tends to zero. Their global dynamic program has a quadratic
+worst-case time bound and linear storage. For a nonempty
+partition the number of pieces exceeds the number of cuts by
+one, so using the same charge per piece shifts the objective
+by one charge. The interval costs used in the present proofs
+are polynomial least-squares costs. We make no claim here
+about reducing the finite-parameter smoothing objective to
+those costs.
+
+Specifying an exact segment count requires accounting for the
+count in the optimization. Adjusting the linear penalty need
+not realize every optimal prescribed-count solution. For
+example, in Example~\ref{ex:five}, splitting the last block
+into two singletons gives a zero-residual three-piece fit,
+yet the zero-residual two-piece fit has smaller penalized cost
+for every $\lambda>0$. The comparison with~\cite{Wu} concerns
+this distinction in objectives.
+Likewise, a multiplicative approximation for a fixed error
+parameter does not imply exact minimization on arbitrary real
+inputs, where the gap between the least and second least values
+can be arbitrarily small.
+
+The elementary comparison construction gives a large
+degree-dependent constant and a small exponent saving. The
+sharper constructions still involve fixed-format elimination,
+sample selection, and potentially very large partition constants.
+The proofs establish no practical crossover point with direct
+dynamic programming or pruning algorithms. They do not determine
+the optimal exponent, the existence of a near-linear algorithm
+for general affine regression, or a lower bound in another
+computational model.
+
+For $\lambda=0$, which is outside the positive-charge formulation,
+one may take a constant piece at every distinct abscissa.
+The aggregated residual is then zero and the original objective
+is just the sum of the within-abscissa deviations. For $g=0$
+the general theorems already apply. We have not attempted here
+to give a specialized optimal bound for constant fitting.
+
+\section{Conclusion}
+
+The exact univariate problem admits deterministic subquadratic
+arithmetic complexity for every fixed degree. The elementary
+part of the proof uses only immutable prefix statistics,
+pairwise polynomial comparisons, and a schedule of legal
+rectangles. The stronger exponents follow from different
+geometric inputs with explicit interfaces.
+
+In particular, the weighted affine bound reduces the geometric
+requirement to a decomposition for continuous functions of three
+variables. The reduction accounts for inadmissible matrix
+comparisons, unbounded radial thresholds, and ties, and supplies
+the reverse covers needed when the true column minima have not
+yet been found. Under that decomposition interface, the
+exponents are $5/3+\delta$ for arbitrary positive weights and
+$3/2+\delta$ for equal aggregate weights on an equally spaced grid, with
+linear working space in both cases.
+
+\section*{Related manuscripts}
+The main paper in this collection studies predetermined interval queries and online approximations. We instead have full observations and seek exact prefix optima. See Yuki Fujita, \emph{Principal angles of interval designs for predetermined queries and causal segmentation} (preprint draft, 2026).
+
+The offline approximation paper uses related geometric minimizations. The transfer to relative error and the search hypotheses for its precision exponents are separate results. See Yuki Fujita, \emph{Offline Approximation for Penalized Piecewise Regression via Exact Geometric Search} (preprint draft, 2026).
+
+\section*{Research disclosure}
+The author directed the research and selected its scope. AI agents
+developed the arguments, surveyed earlier work, prepared the computational
+checks and wrote the manuscript. Separate AI runs critically examined
+drafts. No independent human proof audit or external peer review is
+claimed. Priority remains unconfirmed. Finite checks cannot certify
+the general proofs. The external geometric results used through the stated hypotheses have not been independently reproved here.
+
+\begin{thebibliography}{99}
+
+\bibitem{AAEZ}
+P.~K. Agarwal, B.~Aronov, E.~Ezra, and J.~Zahl.
+\newblock An efficient algorithm for generalized polynomial
+partitioning and its applications.
+\newblock \emph{SIAM Journal on Computing} 50 (2021), 760--787.
+\newblock
+\href{https://doi.org/10.1137/19M1268550}{doi:10.1137/19M1268550}.
+\newblock \href{https://arxiv.org/abs/1812.10269v2}{arXiv:1812.10269v2}.
+\newblock Proposition~2.6 and preceding discussion, Lemma~4.6,
+and Theorems~4.7 and~5.3.
+
+\bibitem{AESpoint}
+P.~K. Agarwal, E.~Ezra, and M.~Sharir.
+\newblock Vertical decomposition in 3D and 4D with applications
+to line nearest-neighbor searching in 3D.
+\newblock In \emph{Proceedings of SODA 2024}, pp.~150--170.
+\newblock
+\href{https://doi.org/10.1137/1.9781611977912.8}{doi:10.1137/1.9781611977912.8}.
+\newblock \href{https://arxiv.org/abs/2311.01597v1}{arXiv:2311.01597v1}.
+\newblock Sections~7--9, especially Section~8.1,
+equations~(2)--(5), Lemma~8.1, and Theorems~7.4 and~9.2.
+
+\bibitem{AES}
+P.~K. Agarwal, E.~Ezra, and M.~Sharir.
+\newblock Nearly-tight bounds for vertical decomposition in three
+and four dimensions.
+\newblock \href{https://arxiv.org/abs/2605.09234v1}{arXiv:2605.09234v1}.
+\newblock First footnote on p.~1, Sections~1--2 and
+Section~3.1, Theorem~3.1.
+
+\bibitem{KPS}
+M.~K\"unnemann, R.~Paturi, and S.~Schneider.
+\newblock On the fine-grained complexity of one-dimensional
+dynamic programming.
+\newblock \href{https://arxiv.org/abs/1703.00941}{arXiv:1703.00941}.
+\newblock Problem~3.4, Lemma~3.5, and Algorithm~1.
+
+\bibitem{LSX}
+D.~Lokshtanov, S.~Suri, and J.~Xue.
+\newblock Efficient algorithms for least square piecewise
+polynomial regression.
+\newblock In \emph{29th Annual European Symposium on Algorithms
+(ESA 2021)}, LIPIcs, vol.~204, article~63, 2021.
+\newblock
+\href{https://drops.dagstuhl.de/storage/00lipics/lipics-vol204-esa2021/LIPIcs.ESA.2021.63/LIPIcs.ESA.2021.63.pdf}{Conference paper},
+Sections~2--3, Theorem~1, and Section~5.
+
+\bibitem{MP}
+J.~Matou\v{s}ek and Z.~Pat\'akov\'a.
+\newblock Multilevel polynomial partitions and simplified range
+searching.
+\newblock \emph{Discrete \& Computational Geometry} 54 (2015),
+22--41.
+\newblock
+\href{https://doi.org/10.1007/s00454-015-9701-2}{doi:10.1007/s00454-015-9701-2}.
+\newblock \href{https://arxiv.org/abs/1406.3058v2}{arXiv:1406.3058v2}.
+\newblock Theorems~1.1(i) and~1.3 and Section~4.
+
+\bibitem{Miller}
+G.~L. Miller, R.~Peng, R.~Schwartz, and C.~Tsourakakis.
+\newblock Approximate dynamic programming using halfspace queries
+and multiscale Monge decomposition.
+\newblock \href{https://arxiv.org/abs/1003.4942}{arXiv:1003.4942}.
+\newblock Sections~3.1--3.2.
+
+\bibitem{SW}
+M.~Storath and A.~Weinmann.
+\newblock Smoothing splines for discontinuous signals.
+\newblock \href{https://arxiv.org/abs/2211.12785}{arXiv:2211.12785}.
+\newblock Equation~(2), discussion of the piecewise-linear
+limit on p.~3, and Theorems~3--4.
+
+\bibitem{Wu}
+C.-J. Wu, W.-S. Zeng, J.-M. Ho, and J.~C.-W. Lin.
+\newblock A novel optimal segmentation algorithm for large-scale
+time series applications.
+\newblock \emph{IEEE Open Journal of Signal Processing}, 2026.
+\newblock
+\href{https://doi.org/10.1109/OJSP.2026.3713804}{doi:10.1109/OJSP.2026.3713804}.
+\newblock Equation~(8), Algorithms~1--3, and Theorems~1--2
+in the accepted manuscript.
+
+\end{thebibliography}
+
+\end{document}

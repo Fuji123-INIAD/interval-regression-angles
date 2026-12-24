@@ -1,0 +1,1 @@
+PASS {'capacity': 768, 'cases': 963, 'congruence': 56859, 'constant': 2800, 'dyadic': 1024, 'exception_rectangle': 1268, 'fixed_k': 32, 'gram': 990, 'multiple': 418, 'negative': 14789, 'positive': 28711, 'prefix': 6817, 'query': 4585, 'ray_test': 49899, 'reverse_keep': 78, 'short': 630, 'stream': 4855, 'zero_bad': 60, 'zero_ok': 76, 'zero_ray': 4}
