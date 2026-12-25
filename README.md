@@ -16,7 +16,9 @@ We study two approximation problems for weighted least squares on consecutive ob
 
 ## Reading the claims
 
-The interval-query problem and the causal approximation problem expose different input and output interfaces. Zero and singular costs need explicit treatment.
+The scalar-query result uses a known design and a list of intervals chosen before the responses are seen. For the causal result, the design rows and responses arrive together. The improved causal bound in the [quadratic-loss preprint](https://doi.org/10.83249/dtme-3366) assumes access to the losses and does not replace the scalar-query result.
+
+The query guarantee includes exact preservation of zero costs. Both results allow rank changes.
 
 The principle scripts test exact identities and dynamic programming with small instances. The stream scripts exercise rational lower envelopes and causality. The finite checker uses direct enumeration for some subroutines.
 
@@ -35,10 +37,10 @@ The tests compare the recorded output with a fresh run, allowing differences in 
 
 ## Related manuscripts
 
-The exact-regression companion is included below. Separately maintained manuscripts are cited by title. Their public availability may differ from that of this preprint.
+The exact-regression companion is included below. The DOI below identifies the published preprint. Other manuscripts are identified by title.
 
 - [Exact Subquadratic Algorithms for Penalized Univariate Piecewise Polynomial Regression](related/exact/README.md) (Yuki Fujita, 2026). The accompanying exact-regression paper uses geometric comparisons with the full observations. Its conditional exponents are separate from our query and causal guarantees.
-- *Causal Approximation for Convex Quadratic Interval Losses* (Yuki Fujita, 2026). The general quadratic method covers the online least-squares setting and reduces the logarithmic factor in the scalar two-column comparison. Its input includes the quadratic coefficients. It does not supply our guarantee from predetermined scalar queries.
+- [Causal Approximation for Convex Quadratic Interval Losses](https://www.alphaxiv.org/abs/2612.causal-quadratic-segmentation) (Yuki Fujita, alphaXiv AI Track, preprint v1, 2026). [DOI 10.83249/dtme-3366](https://doi.org/10.83249/dtme-3366). For a scalar response and two design columns, the causal algorithm here has three logarithmic factors in the precision term. With access to the quadratic loss coefficients, the general convex quadratic algorithm reduces this to two. Its input model does not give the predetermined scalar-query guarantee proved here for all intervals.
 - *Offline Approximation for Penalized Piecewise Regression via Exact Geometric Search* (Yuki Fujita, 2026). The offline method also analyzes the interaction of two extensions. It combines a determinant estimate with static search and has access to the complete sequence.
 
 The [companion study](related/exact/paper.pdf) has its own [reading guide](related/exact/GUIDE-ja.md) and tests. The main verification command also runs those tests. To rebuild its PDF, repeat the three LaTeX passes from the related/exact directory.

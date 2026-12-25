@@ -35,10 +35,11 @@ The tests compare the recorded output with a fresh run, allowing differences in 
 
 ## Related manuscripts
 
-The main paper is included in this repository. Separately maintained manuscripts are cited by title. Their public availability may differ from that of this preprint.
+The main paper is included in this repository. The DOI below identifies the published preprint. Other manuscripts are identified by title.
 
 - [Principal angles of interval designs for predetermined queries and causal segmentation](../../README.md) (Yuki Fujita, 2026). The main paper in this collection studies predetermined interval queries and online approximations. We instead have full observations and seek exact prefix optima.
 - *Offline Approximation for Penalized Piecewise Regression via Exact Geometric Search* (Yuki Fujita, 2026). The offline approximation paper uses related geometric minimizations. The transfer to relative error and the search hypotheses for its precision exponents are separate results.
+- [Causal Approximation for Convex Quadratic Interval Losses](https://www.alphaxiv.org/abs/2612.causal-quadratic-segmentation) (Yuki Fujita, alphaXiv AI Track, preprint v1, 2026). [DOI 10.83249/dtme-3366](https://doi.org/10.83249/dtme-3366). The causal algorithm computes approximate segmentations from incoming quadratic losses. Here the input is available in full and the objective is exact minimization.
 
 ## Citation and reuse
 

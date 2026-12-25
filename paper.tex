@@ -2894,7 +2894,7 @@ precision bound for implementing them with finite mantissas.
 \section*{Related manuscripts}
 The accompanying exact-regression paper uses geometric comparisons with the full observations. Its conditional exponents are separate from our query and causal guarantees. See Yuki Fujita, \emph{Exact Subquadratic Algorithms for Penalized Univariate Piecewise Polynomial Regression} (manuscript, 2026).
 
-The general quadratic method covers the online least-squares setting and reduces the logarithmic factor in the scalar two-column comparison. Its input includes the quadratic coefficients. It does not supply our guarantee from predetermined scalar queries. See Yuki Fujita, \emph{Causal Approximation for Convex Quadratic Interval Losses} (manuscript, 2026).
+For a scalar response and two design columns, the causal algorithm here has three logarithmic factors in the precision term. With access to the quadratic loss coefficients, the general convex quadratic algorithm reduces this to two. Its input model does not give the predetermined scalar-query guarantee proved here for all intervals. See Yuki Fujita, \emph{Causal Approximation for Convex Quadratic Interval Losses}, alphaXiv AI Track, preprint v1 (2026), \href{https://doi.org/10.83249/dtme-3366}{doi:10.83249/dtme-3366}.
 
 The offline method also analyzes the interaction of two extensions. It combines a determinant estimate with static search and has access to the complete sequence. See Yuki Fujita, \emph{Offline Approximation for Penalized Piecewise Regression via Exact Geometric Search} (manuscript, 2026).
 
@@ -2930,12 +2930,14 @@ Active regression via linear-sample sparsification.
 \bibitem{CMP}
 M.~B. Cohen, C.~Musco, and J.~Pachocki.
 Online row sampling.
+\href{https://doi.org/10.4230/LIPIcs.APPROX-RANDOM.2016.7}{doi:10.4230/LIPIcs.APPROX-RANDOM.2016.7}.
 \href{https://arxiv.org/abs/1604.05448}{arXiv:1604.05448} (2016).
 
 \bibitem{KA}
 A.~V. Knyazev and M.~E. Argentati.
 Majorization for changes in angles between subspaces, Ritz values,
 and graph Laplacian spectra.
+\href{https://doi.org/10.1137/060649070}{doi:10.1137/060649070}.
 \href{https://arxiv.org/abs/math/0508591}{arXiv:math/0508591} (2005).
 
 \bibitem{LSX}
@@ -2957,6 +2959,7 @@ On ray shooting in convex polytopes.
 G.~L. Miller, R.~Peng, R.~Schwartz, and C.~E. Tsourakakis.
 Approximate dynamic programming using halfspace queries and
 multiscale Monge decomposition.
+\href{https://doi.org/10.1137/1.9781611973082.129}{doi:10.1137/1.9781611973082.129}.
 \href{https://arxiv.org/abs/1003.4942}{arXiv:1003.4942} (2010).
 
 \bibitem{Rosman}
@@ -2978,11 +2981,13 @@ Planar point location using persistent search trees.
 M.~Sharir and H.~Shaul.
 Semi-algebraic range reporting and emptiness searching with
 applications.
+\href{https://doi.org/10.1137/090765092}{doi:10.1137/090765092}.
 \href{https://arxiv.org/abs/0908.4061}{arXiv:0908.4061} (2009).
 
 \bibitem{Tatti}
 N.~Tatti.
 Strongly polynomial efficient approximation scheme for segmentation.
+\href{https://doi.org/10.1016/j.ipl.2018.09.007}{doi:10.1016/j.ipl.2018.09.007}.
 \href{https://arxiv.org/abs/1805.11170}{arXiv:1805.11170} (2018).
 
 \bibitem{VSS}

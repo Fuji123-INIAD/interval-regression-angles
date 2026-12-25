@@ -1,5 +1,5 @@
 """Causal exact-rational regression audit. The consumer only accepts one row.
-No files written. Reproduce in study via ../env/bin/python -I -B stream_order.py
+No files written. From the repository root, run python3 -IB -X utf8 stream_order.py
 """
 from fractions import Fraction as F
 from collections import Counter
