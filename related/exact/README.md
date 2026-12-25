@@ -35,7 +35,7 @@ The tests compare the recorded output with a fresh run, allowing differences in 
 
 ## Related preprints
 
-This companion has no DOI of its own. Use its [BibTeX entry](CITATION.bib) when citing it. The DOIs below refer only to the three linked preprints.
+This companion has no DOI of its own. Use its [BibTeX entry](CITATION.bib) when citing it. The DOIs below refer only to the four linked preprints.
 
 ### [Principal angles of interval designs for predetermined queries and causal segmentation](https://www.alphaxiv.org/abs/2612.interval-regression-angles)
 
@@ -54,6 +54,12 @@ The causal algorithm computes approximate segmentations from incoming quadratic 
 The offline approximation paper uses related geometric minimizations. The transfer to relative error and the search hypotheses for its precision exponents are separate results.
 
 [DOI 10.83249/m6j9-zs65](https://doi.org/10.83249/m6j9-zs65) · [GitHub](https://github.com/Fuji123-INIAD/offline-regression-transfer) · [Verification script](https://github.com/Fuji123-INIAD/offline-regression-transfer/blob/main/verify.py)
+
+### [Common Precomputation for Exact Noisy Piecewise Polynomial Segmentation](https://www.alphaxiv.org/abs/2612.common-segmentation-graphs)
+
+The geometric search in this companion computes exact prefix optima for arbitrary observations. The shared graph preserves all tied optima across a specified family of problems. Its expected construction bounds use assumptions on the signal and noise.
+
+[DOI 10.83249/g2vq-0f76](https://doi.org/10.83249/g2vq-0f76) · [GitHub](https://github.com/Fuji123-INIAD/common-segmentation-graphs) · [Verification script](https://github.com/Fuji123-INIAD/common-segmentation-graphs/blob/main/verify.py)
 
 ## Citation and reuse
 

@@ -51,6 +51,12 @@ The offline method also analyzes the interaction of two extensions. It combines 
 
 [DOI 10.83249/m6j9-zs65](https://doi.org/10.83249/m6j9-zs65) · [GitHub](https://github.com/Fuji123-INIAD/offline-regression-transfer) · [Verification script](https://github.com/Fuji123-INIAD/offline-regression-transfer/blob/main/verify.py)
 
+### [Common Precomputation for Exact Noisy Piecewise Polynomial Segmentation](https://www.alphaxiv.org/abs/2612.common-segmentation-graphs)
+
+Predetermined queries estimate interval costs, and the causal algorithm approximates prefix solutions. Even a small cost error can break a tie. The shared graph preserves all tied optima in its stated family under a different set of assumptions.
+
+[DOI 10.83249/g2vq-0f76](https://doi.org/10.83249/g2vq-0f76) · [GitHub](https://github.com/Fuji123-INIAD/common-segmentation-graphs) · [Verification script](https://github.com/Fuji123-INIAD/common-segmentation-graphs/blob/main/verify.py)
+
 ### Companion manuscript
 
 [Exact Subquadratic Algorithms for Penalized Univariate Piecewise Polynomial Regression](related/exact/README.md) has no separate DOI. The accompanying exact-regression paper uses geometric comparisons with the full observations. Its conditional exponents are separate from our query and causal guarantees.
