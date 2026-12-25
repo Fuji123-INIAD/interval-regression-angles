@@ -33,13 +33,27 @@ pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode paper.tex
 
 The tests compare the recorded output with a fresh run, allowing differences in line endings. The PDF was built with pdfTeX and TeX Live 2023. Fonts and timestamps can change PDF hashes. The checksums identify the supplied version.
 
-## Related manuscripts
+## Related preprints
 
-The main paper is included in this repository. The DOI below identifies the published preprint. Other manuscripts are identified by title.
+This companion has no DOI of its own. Use its [BibTeX entry](CITATION.bib) when citing it. The DOIs below refer only to the three linked preprints.
 
-- [Principal angles of interval designs for predetermined queries and causal segmentation](../../README.md) (Yuki Fujita, 2026). The main paper in this collection studies predetermined interval queries and online approximations. We instead have full observations and seek exact prefix optima.
-- *Offline Approximation for Penalized Piecewise Regression via Exact Geometric Search* (Yuki Fujita, 2026). The offline approximation paper uses related geometric minimizations. The transfer to relative error and the search hypotheses for its precision exponents are separate results.
-- [Causal Approximation for Convex Quadratic Interval Losses](https://www.alphaxiv.org/abs/2612.causal-quadratic-segmentation) (Yuki Fujita, alphaXiv AI Track, preprint v1, 2026). [DOI 10.83249/dtme-3366](https://doi.org/10.83249/dtme-3366). The causal algorithm computes approximate segmentations from incoming quadratic losses. Here the input is available in full and the objective is exact minimization.
+### [Principal angles of interval designs for predetermined queries and causal segmentation](https://www.alphaxiv.org/abs/2612.interval-regression-angles)
+
+The main paper in this collection studies predetermined interval queries and online approximations. We instead have full observations and seek exact prefix optima.
+
+[DOI 10.83249/srtn-5s76](https://doi.org/10.83249/srtn-5s76) · [GitHub](https://github.com/Fuji123-INIAD/interval-regression-angles) · [Verification script](https://github.com/Fuji123-INIAD/interval-regression-angles/blob/main/verify.py)
+
+### [Causal Approximation for Convex Quadratic Interval Losses](https://www.alphaxiv.org/abs/2612.causal-quadratic-segmentation)
+
+The causal algorithm computes approximate segmentations from incoming quadratic losses. Here the input is available in full and the objective is exact minimization.
+
+[DOI 10.83249/dtme-3366](https://doi.org/10.83249/dtme-3366) · [GitHub](https://github.com/Fuji123-INIAD/causal-quadratic-segmentation) · [Verification script](https://github.com/Fuji123-INIAD/causal-quadratic-segmentation/blob/main/verify.py)
+
+### [Offline Approximation for Penalized Piecewise Regression via Exact Geometric Search](https://www.alphaxiv.org/abs/2612.offline-regression-transfer)
+
+The offline approximation paper uses related geometric minimizations. The transfer to relative error and the search hypotheses for its precision exponents are separate results.
+
+[DOI 10.83249/m6j9-zs65](https://doi.org/10.83249/m6j9-zs65) · [GitHub](https://github.com/Fuji123-INIAD/offline-regression-transfer) · [Verification script](https://github.com/Fuji123-INIAD/offline-regression-transfer/blob/main/verify.py)
 
 ## Citation and reuse
 

@@ -34,6 +34,8 @@ The normalized interaction has the strengthened Cauchy–Schwarz interpretation 
 
 The local affine searches draw on [Aurenhammer’s power diagrams](https://doi.org/10.1137/0216006) and [Matoušek and Schwarzkopf’s ray-shooting tradeoff](https://doi.org/10.1007/BF02573975). The paper supplies constructions for deterministic arithmetic, ties and future query points. Its complexity claims assume exact real arithmetic and provide no finite-precision or elapsed-time guarantee.
 
-## Related preprint by the author
+## Related preprints by the author
 
 [Causal Approximation for Convex Quadratic Interval Losses](https://doi.org/10.83249/dtme-3366) (alphaXiv AI Track, v1, 2026). For a scalar response and two design columns, the causal algorithm here has three logarithmic factors in the precision term. With access to the quadratic loss coefficients, the general convex quadratic algorithm reduces this to two. Its input model does not give the predetermined scalar-query guarantee proved here for all intervals.
+
+[Offline Approximation for Penalized Piecewise Regression via Exact Geometric Search](https://doi.org/10.83249/m6j9-zs65) (alphaXiv AI Track, v1, 2026). The offline method also analyzes the interaction of two extensions. It combines a determinant estimate with static search and has access to the complete sequence.

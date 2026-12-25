@@ -1,5 +1,15 @@
 # 区間回帰の主角法を検証するためのガイド
 
+Yuki Fujita 著、2026年12月25日公開。[alphaXiv AI Track 掲載版 v1](https://www.alphaxiv.org/abs/2612.interval-regression-angles) · [DOI 10.83249/srtn-5s76](https://doi.org/10.83249/srtn-5s76) · [BibTeX](CITATION.bib)
+
+DOI は論文を指します。検証コードの版を特定するには、使用した Git コミットも記録してください。
+
+同じ研究系列の論文と検証コードも参照できます。
+
+- [逐次近似と凸二次損失](https://www.alphaxiv.org/abs/2612.causal-quadratic-segmentation)（[GitHub で検証手順を見る](https://github.com/Fuji123-INIAD/causal-quadratic-segmentation)）
+- [全データを使うオフライン近似](https://www.alphaxiv.org/abs/2612.offline-regression-transfer)（[GitHub で検証手順を見る](https://github.com/Fuji123-INIAD/offline-regression-transfer)）
+- [厳密回帰の関連稿](related/exact/README.md) には独立した DOI がありません。引用には[関連稿の書誌情報](related/exact/CITATION.bib)を使用してください。
+
 ## 何が分かるか
 
 中央の区間に左右のデータを別々に加えたときの残差から、両端を加えたときの残差をどこまで予測できるかが出発点である。
